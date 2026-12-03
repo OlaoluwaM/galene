@@ -1,8 +1,6 @@
 # Agent instructions
 
-Working rules for agents in this repository. What Galene *is* (branches,
-upstream integration policy, the nixos-config re-lock ritual) is in
-[README.md](README.md).
+The [README](README.md) describes Galene and how to update its pin in nixos-config.
 How to change the shell (new settings, new bar widgets, renames) is in
 [docs/forking.md](docs/forking.md). Each fact lives in exactly one of the
 three files, so follow the pointers instead of restating.
@@ -14,9 +12,14 @@ three files, so follow the pointers instead of restating.
 - Never restart the running shell. Test in a throwaway dev instance
   instead: `nix develop . --command qs -p shell.qml`. Quickshell
   hot-reloads the checkout when a file saves.
-- Import upstream changes only when the maintainer authorizes the selected
-  scope. Read-only inspection needs no approval. Follow README.md's
-  cherry-pick policy.
+- Inspect upstream changes freely. Import only the changes the maintainer
+  selects. Check each commit and its dependencies first. Ask before expanding
+  the agreed scope.
+- Use `git cherry-pick -x` when the change fits Galene. Record the upstream
+  repository and full source SHA in the commit message. If you adapt the
+  change, explain what you changed.
+- Test the affected behavior. Use `git revert` to undo a cherry-pick that
+  has landed on `main`.
 
 ## Working with the maintainer
 
