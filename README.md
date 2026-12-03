@@ -34,6 +34,6 @@ Run these steps when updating the Galene version used by `nixos-config`:
 
 1. Push the Galene changes to `main`.
 2. From `~/nixos-config`, run `nix flake update galene`. Check that the new `rev` in `flake.lock` matches the commit you pushed.
-3. If Galene added or removed a setting, update [`desktop-shell.nix`](https://github.com/OlaoluwaM/nixos-config/blob/HEAD/modules/home-manager/hyprland/modules/desktop-shell.nix) so the generated defaults match. Include this change and the flake update in the same rebuild
+3. If Galene added or removed a setting, update [`desktop-shell.nix`](https://github.com/OlaoluwaM/nixos-config/blob/HEAD/modules/home-manager/hyprland/modules/desktop-shell.nix) so the generated defaults match. Include this change and the flake update in the same rebuild.
 4. Commit the lockfile on its own with `chore: Re-lock galene for <what changed>`.
 5. Rebuild.

@@ -1,9 +1,9 @@
 # Documents
 
 An index of the documents under `docs/` and the decision records under
-`adrs/`. [README.md](../README.md) says what Galene is and how it takes
-upstream changes, and [AGENTS.md](../AGENTS.md) holds the working rules for
-agents.
+`adrs/`. [README.md](../README.md) says what Galene is, and
+[AGENTS.md](../AGENTS.md) holds the working rules for agents, including how
+upstream changes come in.
 
 The dated records, the ADRs and the lock screen plan predate the rename to
 Galene (2026-12-03) and keep the names of their time.
