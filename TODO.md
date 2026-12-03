@@ -212,12 +212,23 @@ if it does, a change on the other side in the same step:
   animation rules match by exact string;
 - the `silere.*` logging categories and the `silere-shell:` message prefix,
   which [docs/debugging.md](docs/debugging.md) tells a reader to filter on;
-- the IPC targets a keybind or script calls.
+- the IPC targets a keybind or script calls;
+- the `silere-lock` PAM service, which `modules/lock/LockState.qml` and
+  nixos-config's PAM entry must name alike, and the `SILERE_LOCK_*`
+  variables the lock wrapper sets for `lock.qml`;
+- `~/.config/matugen/silere-shell.json`, which nixos-config's matugen
+  template writes and `config/MatugenPalette.qml` reads;
+- the `silere-shell` sender name in the `dndBypassApps` default.
 
 Credit to the original project and its license stay whatever the new name is.
 
 Deferred on 2026-11-11 by the maintainer: the current "fork" naming stays in
-place for now.
+place for now. On 2026-12-03 the maintainer chose to rename every contract
+above, not only the documents, as one coordinated change across both
+repositories, started once the work then in flight had landed. The new name
+is Galene, after the Greek goddess of the calm sea, chosen the same day.
+Every document that names the project, its branch or any of the contracts
+above is brought up to date in the same change.
 
 ## Notification stack probe: a missed height frame
 
