@@ -13,7 +13,7 @@ OverlayPopupWindow {
 
     screen: targetScreen
     popupState: CalendarState
-    layerNamespace: "silere-calendar"
+    layerNamespace: "galene-calendar"
     popupCard: card
 
     FloatingPopupCard {

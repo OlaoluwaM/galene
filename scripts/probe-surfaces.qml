@@ -3,8 +3,8 @@ import Quickshell
 
 // Instantiates lazily-loaded UI in isolation. The headless type-check compiles
 // every file but never builds one, so a bad property type or a dangling id only
-// surfaces when a user opens the surface. SILERE_PROBE_LIST carries newline-
-// separated paths relative to SILERE_PROBE_ROOT.
+// surfaces when a user opens the surface. GALENE_PROBE_LIST carries newline-
+// separated paths relative to GALENE_PROBE_ROOT.
 // Quickshell serves the config from a virtual resource root, so the paths must be
 // absolute file:// URLs; a relative one resolves under qrc:/qs-blackhole and fails.
 ShellRoot {
@@ -104,8 +104,8 @@ ShellRoot {
         }
 
         Component.onCompleted: {
-            root._probeRoot = Quickshell.env("SILERE_PROBE_ROOT") || ""
-            const raw = Quickshell.env("SILERE_PROBE_LIST") || ""
+            root._probeRoot = Quickshell.env("GALENE_PROBE_ROOT") || ""
+            const raw = Quickshell.env("GALENE_PROBE_LIST") || ""
             root._paths = raw.split("\n").map(p => p.trim()).filter(p => p.length > 0)
             if (root._paths.length === 0) {
                 console.warn("PROBE-SURFACES: empty list")

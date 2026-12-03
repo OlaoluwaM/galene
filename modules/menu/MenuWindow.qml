@@ -15,7 +15,7 @@ OverlayPopupWindow {
 
     screen: targetScreen
     popupState: MenuState
-    layerNamespace: "silere-menu"
+    layerNamespace: "galene-menu"
     popupCard: panel
 
     function handleEscape(): void {

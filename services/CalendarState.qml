@@ -128,7 +128,7 @@ AnchoredPopupState {
                 _store.lastSavedText = trimmed
                 if (fromFuture) {
                     root.persistenceError = "Calendar marks are from a newer version. The existing file was left untouched."
-                    console.warn("silere-shell: calendar-marks.json is from a newer version; keeping it as it is")
+                    console.warn("galene: calendar-marks.json is from a newer version; keeping it as it is")
                 } else {
                     root.persistenceError = ""
                 }
@@ -136,7 +136,7 @@ AnchoredPopupState {
                 // a file we could not read may still hold marks; writing this session's set over it loses them
                 _store.writeAllowed = false
                 root.persistenceError = "Could not read calendar marks. The existing file was left untouched."
-                console.warn("silere-shell: bad calendar-marks.json, ignoring:", String(e))
+                console.warn("galene: bad calendar-marks.json, ignoring:", String(e))
             }
         }
         onLoadFailed: error => {
@@ -150,7 +150,7 @@ AnchoredPopupState {
         }
         onSaveFailed: error => {
             root.persistenceError = "Could not save calendar marks. Your latest change may be lost."
-            console.warn("silere-shell: failed to save calendar marks:", error)
+            console.warn("galene: failed to save calendar marks:", error)
         }
     }
 }

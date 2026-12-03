@@ -50,7 +50,7 @@ Singleton {
     // The delivery gate logs here as well: a notification that never popped up left no
     // other trace of which gate held it
     readonly property LoggingCategory historyLog: LoggingCategory {
-        name: "silere.notifications"
+        name: "galene.notifications"
         defaultLogLevel: LoggingCategory.Info
     }
 
@@ -407,7 +407,7 @@ Singleton {
 
     PersistentProperties {
         id: _persist
-        reloadableId: "silereNotifications"
+        reloadableId: "galeneNotifications"
         property bool dnd: false
         // absolute wall-clock deadline (epoch ms) for a timed DND run; 0 = no expiry.
         // Deliberately not a systemd timer like caffeine's stop: dnd itself already
@@ -446,14 +446,14 @@ Singleton {
             } else {
                 _diskStore.writeAllowed = false
                 root.historyPersistenceError = "Could not read notification history. The existing file was left untouched."
-                console.warn("silere-shell: failed to read notifications.json:", error)
+                console.warn("galene: failed to read notifications.json:", error)
             }
             root._tryRestoreDisk()
         }
         onSaved: root.historyPersistenceError = ""
         onSaveFailed: error => {
             root.historyPersistenceError = "Could not save notification history. Recent changes may be lost."
-            console.warn("silere-shell: failed to save notifications.json:", error)
+            console.warn("galene: failed to save notifications.json:", error)
         }
     }
 
@@ -487,13 +487,13 @@ Singleton {
                 throw new Error("notification history must be an array")
             // a newer version's file is never saved over, so nothing goes from that one
             if (!fromFuture && (parsed.seen !== undefined || parsed.times !== undefined))
-                console.info(root.historyLog, "silere-shell: notifications.json carries seen/times state from",
+                console.info(root.historyLog, "galene: notifications.json carries seen/times state from",
                     "an older version; it was ignored and goes at the next save")
             if (fromFuture) {
                 _diskStore.writeAllowed = false
                 _diskStore.lastSavedText = trimmed
                 root.historyPersistenceError = "Notification history is from a newer version. The existing file was left untouched."
-                console.warn("silere-shell: notifications.json is from a newer version; keeping it as it is")
+                console.warn("galene: notifications.json is from a newer version; keeping it as it is")
             }
 
             const present = Object.create(null)
@@ -531,7 +531,7 @@ Singleton {
         } catch (e) {
             _diskStore.writeAllowed = false
             root.historyPersistenceError = "Could not read notification history. The existing file was left untouched."
-            console.warn("silere-shell: bad notifications.json, ignoring:", String(e))
+            console.warn("galene: bad notifications.json, ignoring:", String(e))
         }
     }
 

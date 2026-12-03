@@ -28,7 +28,7 @@ Item {
         visible: false
         onStatusChanged: {
             if (_wallpaper.status === Image.Error)
-                console.warn(LockState.log, "silere-shell: lock wallpaper failed to load on",
+                console.warn(LockState.log, "galene: lock wallpaper failed to load on",
                     (root.outputName || "the preview") + ":", ShellSettings.lockWallpaper)
         }
     }

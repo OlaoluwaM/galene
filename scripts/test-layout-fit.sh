@@ -36,7 +36,7 @@ _probe_require_qs
 # width. fc-match always answers, so the returned family has to be compared.
 WANT_FONT="${FIT_FONT:-JetBrainsMono Nerd Font}"
 if ! command -v fc-match >/dev/null 2>&1; then
-    if [ "${SILERE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
+    if [ "${GALENE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
         echo "FAIL: fontconfig (fc-match) not found; strict validation cannot measure the shipped font" >&2
         exit 1
     fi
@@ -45,7 +45,7 @@ if ! command -v fc-match >/dev/null 2>&1; then
 fi
 have_font="$(fc-match -f '%{family[0]}' "$WANT_FONT" 2>/dev/null || true)"
 if [ "$have_font" != "$WANT_FONT" ]; then
-    if [ "${SILERE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
+    if [ "${GALENE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
         echo "FAIL: $WANT_FONT not installed (got \"${have_font:-none}\"); strict validation cannot measure a substitute" >&2
         exit 1
     fi
@@ -65,8 +65,8 @@ modules/menu/PowerRailContent.qml|332
 modules/menu/VitalsStrip.qml|332
 modules/menu/SettingsNav.qml|160"
 
-scratch="$(mktemp -d "${TMPDIR:-/tmp}/silere-layout.XXXXXX")"
-log="$(mktemp "${TMPDIR:-/tmp}/silere-layout.XXXXXX.log")"
+scratch="$(mktemp -d "${TMPDIR:-/tmp}/galene-layout.XXXXXX")"
+log="$(mktemp "${TMPDIR:-/tmp}/galene-layout.XXXXXX.log")"
 probe_pid=""
 cleanup() {
     _probe_stop "${probe_pid:-}"
@@ -86,10 +86,10 @@ status=0
 for scale in 1.0 1.15; do
     conf="$scratch/$scale"
     runtime="$scratch/runtime-$scale"
-    mkdir -p "$conf/silere-shell"
+    mkdir -p "$conf/galene"
     mkdir -p "$runtime"
     chmod 0700 "$runtime"
-    printf '{ "__version": 1, "uiScale": %s }\n' "$scale" > "$conf/silere-shell/settings.json"
+    printf '{ "__version": 1, "uiScale": %s }\n' "$scale" > "$conf/galene/settings.json"
 
     : > "$log"
     FIT_ROOT="$probe_project" FIT_LIST="$list" FIT_W="$CONTENT_WIDTH" \

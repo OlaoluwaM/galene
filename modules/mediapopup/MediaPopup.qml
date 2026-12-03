@@ -19,7 +19,7 @@ OverlayPopupWindow {
 
     screen: targetScreen
     popupState: MediaPopupState
-    layerNamespace: "silere-mediapopup"
+    layerNamespace: "galene-mediapopup"
     popupCard: card
 
     FloatingPopupCard {

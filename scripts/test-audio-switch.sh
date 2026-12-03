@@ -10,7 +10,7 @@ fi
 shift
 _probe_require_qs
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-audio-switch.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-audio-switch.XXXXXX")"
 probe_pid=""
 cleanup() {
     _probe_stop "$probe_pid"
@@ -27,8 +27,8 @@ chmod 0700 "$probe_root/runtime"
 cp scripts/probe-audio-switch.qml "$probe_root/project/"
 # Only the PipeWire type/import seam changes. The two services and their process
 # handling run as shipped, without loading the host's PipeWire module.
-cp "${SILERE_AUDIO_SWITCH_SOURCE:-$ROOT/services}/Audio.qml" "$probe_root/project/services/Audio.qml"
-cp "${SILERE_AUDIO_SWITCH_SOURCE:-$ROOT/services}/AudioMode.qml" "$probe_root/project/services/AudioMode.qml"
+cp "${GALENE_AUDIO_SWITCH_SOURCE:-$ROOT/services}/Audio.qml" "$probe_root/project/services/Audio.qml"
+cp "${GALENE_AUDIO_SWITCH_SOURCE:-$ROOT/services}/AudioMode.qml" "$probe_root/project/services/AudioMode.qml"
 sed -i -e 's|import Quickshell.Services.Pipewire|import "../fake-pipewire"|' \
     -e 's/readonly property PwNodeAudio/readonly property var/' \
     -e 's/readonly property PwNode /readonly property var /' "$probe_root/project/services/Audio.qml"
@@ -86,10 +86,10 @@ QML
 cat > "$probe_root/bin/wpctl" <<'SH'
 #!/usr/bin/env bash
 set -eu
-printf '%s\n' "$*" >> "$SILERE_AUDIO_SWITCH_ROOT/calls"
+printf '%s\n' "$*" >> "$GALENE_AUDIO_SWITCH_ROOT/calls"
 case "$1" in
     set-profile)
-        while [ ! -e "$SILERE_AUDIO_SWITCH_ROOT/release" ]; do sleep 0.02; done
+        while [ ! -e "$GALENE_AUDIO_SWITCH_ROOT/release" ]; do sleep 0.02; done
         [ "$3" != 9 ]
         ;;
     set-volume) exit 0 ;;
@@ -97,7 +97,7 @@ case "$1" in
 esac
 SH
 chmod +x "$probe_root/bin/wpctl"
-PATH="$probe_root/bin:$PATH" SILERE_AUDIO_SWITCH_ROOT="$probe_root" \
+PATH="$probe_root/bin:$PATH" GALENE_AUDIO_SWITCH_ROOT="$probe_root" \
     XDG_CONFIG_HOME="$probe_root/config" XDG_STATE_HOME="$probe_root/config" XDG_CACHE_HOME="$probe_root/cache" \
     XDG_RUNTIME_DIR="$probe_root/runtime" QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \
     QT_NO_XDG_DESKTOP_PORTAL=1 setsid qs -p "$probe_root/project/probe-audio-switch.qml" --no-color >"$probe_root/probe.log" 2>&1 &

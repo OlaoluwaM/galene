@@ -12,10 +12,10 @@ fi
 shift
 _probe_require_qs
 
-log="$(mktemp "${TMPDIR:-/tmp}/silere-recent-geometry.XXXXXX.log")"
-cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-recent-geometry-cfg.XXXXXX")"
-runtime="$(mktemp -d "${TMPDIR:-/tmp}/silere-recent-geometry-runtime.XXXXXX")"
-probe_project="$(mktemp -d "${TMPDIR:-/tmp}/silere-recent-geometry-project.XXXXXX")"
+log="$(mktemp "${TMPDIR:-/tmp}/galene-recent-geometry.XXXXXX.log")"
+cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-recent-geometry-cfg.XXXXXX")"
+runtime="$(mktemp -d "${TMPDIR:-/tmp}/galene-recent-geometry-runtime.XXXXXX")"
+probe_project="$(mktemp -d "${TMPDIR:-/tmp}/galene-recent-geometry-project.XXXXXX")"
 chmod 0700 "$runtime"
 _probe_project "$ROOT" scripts/probe-recent-geometry.qml "$probe_project"
 probe_pid=""
@@ -28,8 +28,8 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 # the probe seeds notification history, which the service also writes to disk
-mkdir -p "$cfg/silere-shell"
-printf '{"__version":1}\n' > "$cfg/silere-shell/settings.json"
+mkdir -p "$cfg/galene"
+printf '{"__version":1}\n' > "$cfg/galene/settings.json"
 
 XDG_CONFIG_HOME="$cfg" XDG_STATE_HOME="$cfg" XDG_CACHE_HOME="$cfg/cache" XDG_RUNTIME_DIR="$runtime" \
     QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen QT_NO_XDG_DESKTOP_PORTAL=1 \

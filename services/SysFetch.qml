@@ -26,7 +26,7 @@ Singleton {
     property string compositorVersion: ""
     readonly property string compositorLabel: root.compositorVersion.length > 0
         ? "Hyprland " + root.compositorVersion : "Hyprland"
-    readonly property string shellLabel: "silere-shell"
+    readonly property string shellLabel: "Galene"
 
     property real _uptimeSecs: 0
     // matches SysInfo.uptimeLabel's shape ("2h 14m" / "3d 4h") for consistency

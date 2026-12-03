@@ -23,7 +23,7 @@ if [ ! -S "$wayland_socket" ]; then
     exit 0
 fi
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-bar-hint.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-bar-hint.XXXXXX")"
 log="$probe_root/probe.log"
 cfg="$probe_root/config"
 runtime="$probe_root/runtime"
@@ -37,9 +37,9 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-mkdir -p "$cfg/silere-shell" "$runtime" "$probe_project/services"
+mkdir -p "$cfg/galene" "$runtime" "$probe_project/services"
 chmod 0700 "$runtime"
-printf '{"__version":1}\n' > "$cfg/silere-shell/settings.json"
+printf '{"__version":1}\n' > "$cfg/galene/settings.json"
 
 cp "$ROOT/scripts/probe-bar-hint-idle.qml" "$probe_project/probe-bar-hint-idle.qml"
 cp -a "$ROOT/services/." "$probe_project/services/"

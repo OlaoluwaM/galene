@@ -26,7 +26,7 @@ ShellRoot {
 
     PersistentProperties {
         id: progress
-        reloadableId: "silerePopupStateProbe"
+        reloadableId: "galenePopupStateProbe"
         property int checks: 0
         property int failures: 0
         property bool reloaded: false

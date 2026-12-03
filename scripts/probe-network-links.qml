@@ -11,7 +11,7 @@ import "services"
 ShellRoot {
     id: root
 
-    readonly property string base: Quickshell.env("SILERE_LINKS_PROBE_ROOT")
+    readonly property string base: Quickshell.env("GALENE_LINKS_PROBE_ROOT")
     readonly property string wifiNotice: "2: wlp55s0: <BROADCAST,MULTICAST,UP,LOWER_UP> \\    link/ether "
     readonly property string loGone: "Deleted 1: lo: <LOOPBACK> mtu 65536 qdisc noop state DOWN group default \\    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00"
     readonly property string loBack: "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default \\    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00"

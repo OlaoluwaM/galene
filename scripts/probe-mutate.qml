@@ -50,7 +50,7 @@ ShellRoot {
     }
 
     function build(): void {
-        const raw = Quickshell.env("SILERE_PROBE_LIST") || ""
+        const raw = Quickshell.env("GALENE_PROBE_LIST") || ""
         const paths = raw.split("\n").map(p => p.trim()).filter(p => p.length > 0)
         for (let i = 0; i < paths.length; i++) {
             const c = Qt.createComponent("file://" + root.probeRoot + "/" + paths[i])
@@ -91,7 +91,7 @@ ShellRoot {
     }
 
     Component.onCompleted: {
-        root.probeRoot = Quickshell.env("SILERE_PROBE_ROOT") || ""
+        root.probeRoot = Quickshell.env("GALENE_PROBE_ROOT") || ""
         void ShellSettings.ready
         // the settings surfaces only build their rows once the menu reports the page open
         MenuState.open = true

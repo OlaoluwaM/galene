@@ -13,7 +13,7 @@ shift
 
 _probe_require_qs
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-overlay-coordinator.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-overlay-coordinator.XXXXXX")"
 log="$probe_root/probe.log"
 cfg="$probe_root/config"
 runtime="$probe_root/runtime"
@@ -27,7 +27,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-mkdir -p "$cfg/silere-shell" "$runtime" "$probe_project"
+mkdir -p "$cfg/galene" "$runtime" "$probe_project"
 chmod 0700 "$runtime"
 python3 - "$cfg" <<'PY'
 import json
@@ -37,7 +37,7 @@ import sys
 cfg = Path(sys.argv[1])
 keybinds = cfg / 'keybinds.json'
 keybinds.write_text(json.dumps([{'keys': 'Super+K', 'desc': 'Fixture', 'group': 'Probe'}]))
-(cfg / 'silere-shell/settings.json').write_text(json.dumps({
+(cfg / 'galene/settings.json').write_text(json.dumps({
     '__version': 1, 'keybindsFile': str(keybinds), 'wallpaperCommand': 'true',
 }))
 PY

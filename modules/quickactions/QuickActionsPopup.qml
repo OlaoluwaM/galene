@@ -13,7 +13,7 @@ OverlayPopupWindow {
 
     screen: targetScreen
     popupState: QuickActionsState
-    layerNamespace: "silere-quickactions"
+    layerNamespace: "galene-quickactions"
     popupCard: card
 
     Connections {

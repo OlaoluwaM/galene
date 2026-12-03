@@ -18,7 +18,7 @@ OverlayPopupWindow {
     // leaving the workspace is a way out like any other: closing this state on a switch
     // cancels, as it closes the other centered cards
     popupState: PowerActionState
-    layerNamespace: "silere-power"
+    layerNamespace: "galene-power"
     popupCard: card
 
     Shortcut {

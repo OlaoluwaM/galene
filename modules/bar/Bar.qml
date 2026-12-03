@@ -12,7 +12,7 @@ PanelWindow {
 
     required property ShellScreen targetScreen
 
-    WlrLayershell.namespace: "silere-bar"
+    WlrLayershell.namespace: "galene-bar"
 
     readonly property bool atBottom: Metrics.barAtBottom
     property real floatingProgress: ShellSettings.barFloating ? 1.0 : 0.0

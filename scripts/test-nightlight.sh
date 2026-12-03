@@ -12,7 +12,7 @@ fi
 shift
 _probe_require_qs
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-nightlight.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-nightlight.XXXXXX")"
 probe_pid=""
 cleanup() {
     _probe_stop "$probe_pid"
@@ -21,10 +21,10 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-mkdir -p "$probe_root/config/silere-shell" "$probe_root/runtime" "$probe_root/project" "$probe_root/bin" \
+mkdir -p "$probe_root/config/galene" "$probe_root/runtime" "$probe_root/project" "$probe_root/bin" \
     "$probe_root/zoneinfo"
 chmod 0700 "$probe_root/runtime"
-printf '{"__version":1}\n' > "$probe_root/config/silere-shell/settings.json"
+printf '{"__version":1}\n' > "$probe_root/config/galene/settings.json"
 _probe_project "$ROOT" scripts/probe-nightlight.qml "$probe_root/project"
 # the probe idles and wakes the session, which the real singleton takes from the compositor
 rm "$probe_root/project/services"
@@ -216,7 +216,7 @@ for dir in "${path_dirs[@]}"; do
     probe_path="$probe_path:$dir"
 done
 
-PATH="$probe_path" SILERE_NIGHTLIGHT_PROBE_ROOT="$probe_root" TZDIR="$probe_root/zoneinfo" \
+PATH="$probe_path" GALENE_NIGHTLIGHT_PROBE_ROOT="$probe_root" TZDIR="$probe_root/zoneinfo" \
     XDG_CONFIG_HOME="$probe_root/config" XDG_STATE_HOME="$probe_root/config" XDG_CACHE_HOME="$probe_root/config/cache" \
     XDG_RUNTIME_DIR="$probe_root/runtime" HYPRLAND_INSTANCE_SIGNATURE="" NIRI_SOCKET="" \
     QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \

@@ -164,7 +164,7 @@ ShellRoot {
                 break
             case 9:
                 root.check(AudioMode.switching, "a ready replacement waits for successful process exit")
-                Quickshell.execDetached(["touch", Quickshell.env("SILERE_AUDIO_SWITCH_ROOT") + "/release"])
+                Quickshell.execDetached(["touch", Quickshell.env("GALENE_AUDIO_SWITCH_ROOT") + "/release"])
                 break
             case 10:
                 if (AudioMode.switching && ++root.waited < 25) { root.phase--; return }

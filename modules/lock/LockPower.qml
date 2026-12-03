@@ -20,7 +20,7 @@ Singleton {
 
     // false until lock.qml says this is a real lock the wrapper started. Anything else (the
     // preview, a sandboxed run) runs a stand-in instead of systemctl: `true`, or `false` when
-    // SILERE_LOCK_PREVIEW_POWER=fail, so the failure card can be designed without a failure
+    // GALENE_LOCK_PREVIEW_POWER=fail, so the failure card can be designed without a failure
     property bool live: false
 
     readonly property int seconds: 60
@@ -67,7 +67,7 @@ Singleton {
         // a plain object also answers inherited names such as "toString"
         if (!Object.prototype.hasOwnProperty.call(root.actions, kind)) return
         root._kind = kind
-        console.info(LockState.log, "silere-shell: power action picked:", kind)
+        console.info(LockState.log, "galene: power action picked:", kind)
         if (kind === "suspend") {
             root._run()
             return
@@ -103,9 +103,9 @@ Singleton {
         // --no-ask-password: polkit's prompt would open on the desktop behind the lock, where
         // nobody can answer it, and systemctl would wait on it with the card stuck running
         const command = root.live ? ["systemctl", "--no-ask-password", root._kind]
-            : [Quickshell.env("SILERE_LOCK_PREVIEW_POWER") === "fail" ? "false" : "true"]
+            : [Quickshell.env("GALENE_LOCK_PREVIEW_POWER") === "fail" ? "false" : "true"]
         if (!root.live)
-            console.info(LockState.log, "silere-shell: not a live lock;", command[0],
+            console.info(LockState.log, "galene: not a live lock;", command[0],
                 "stands in for systemctl", root._kind)
         // Suspend closes the card at once: it runs without asking, so a "Suspending…" card in
         // the moment before the machine sleeps only reads as a question. It comes back only to
@@ -124,7 +124,7 @@ Singleton {
         // a failed start never reports an exit on its own; BoundedProcess turns it into 127
         onExited: (code) => {
             const ok = _proc.completedSuccessfully(code)
-            const report = "silere-shell: power action " + root._kind + " exited with " + code
+            const report = "galene: power action " + root._kind + " exited with " + code
                 + (_proc.timedOut ? " after timing out" : "")
             if (ok) console.info(LockState.log, report)
             else console.warn(LockState.log, report)
@@ -152,7 +152,7 @@ Singleton {
         interval: 60000
         onTriggered: {
             if (root.stage !== "running") return
-            console.warn(LockState.log, "silere-shell: power action", root._kind,
+            console.warn(LockState.log, "galene: power action", root._kind,
                 "was accepted, but the session is still up a minute later")
             root._stage = "failed"
         }
@@ -175,7 +175,7 @@ Singleton {
             // a tick this late means the machine slept through the countdown; nobody was
             // there to cancel it, so it must not fire on wake
             if (late > 2000) {
-                console.info(LockState.log, "silere-shell: power countdown slept through; cancelled")
+                console.info(LockState.log, "galene: power countdown slept through; cancelled")
                 root.dismiss()
                 return
             }

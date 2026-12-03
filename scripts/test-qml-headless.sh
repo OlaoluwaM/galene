@@ -80,7 +80,7 @@ source "$ROOT/scripts/lib/qml-modules.sh"
 
 QMLCACHEGEN="$(find_qmlcachegen || true)"
 if [ -z "$QMLCACHEGEN" ]; then
-    if [ "${SILERE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
+    if [ "${GALENE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
         echo "FAIL: Qt 6 qmlcachegen not found" >&2
         exit 1
     fi
@@ -88,12 +88,12 @@ if [ -z "$QMLCACHEGEN" ]; then
     exit 0
 fi
 qml_import_args=()
-for qml_import_root in "${_silere_qml_import_roots[@]}"; do
+for qml_import_root in "${_galene_qml_import_roots[@]}"; do
     [ -d "$qml_import_root" ] && qml_import_args+=(-I "$qml_import_root")
 done
 unset qml_import_root
 if [ "${#qml_import_args[@]}" -eq 0 ]; then
-    if [ "${SILERE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
+    if [ "${GALENE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
         echo "FAIL: Quickshell QML module directory not found" >&2
         exit 1
     fi
@@ -101,7 +101,7 @@ if [ "${#qml_import_args[@]}" -eq 0 ]; then
     exit 0
 fi
 
-tmp="$(mktemp -d "${TMPDIR:-/tmp}/silere-qmlcache.XXXXXX")"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/galene-qmlcache.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 
 CHECK_ROOT="$tmp/source"
@@ -138,7 +138,7 @@ printf '%s\0' "${QML_FILES[@]}" \
 # qmllint catches unresolved and unused imports that qmlcachegen accepts
 QMLLINT="$(find_qmllint || true)"
 if [ -z "$QMLLINT" ]; then
-    if [ "${SILERE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
+    if [ "${GALENE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
         echo "FAIL: Qt 6 qmllint not found" >&2
         had_failure=1
     else

@@ -77,8 +77,8 @@ ShellRoot {
         }
 
         Component.onCompleted: {
-            root._probeRoot = Quickshell.env("SILERE_PROBE_ROOT") || ""
-            const raw = Quickshell.env("SILERE_PROBE_LIST") || ""
+            root._probeRoot = Quickshell.env("GALENE_PROBE_ROOT") || ""
+            const raw = Quickshell.env("GALENE_PROBE_LIST") || ""
             root._paths = raw.split("\n").map(p => p.trim()).filter(p => p.length > 0)
             if (root._paths.length === 0) {
                 console.warn("PROBE-PANELS: empty list")

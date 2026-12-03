@@ -9,7 +9,7 @@ import "services"
 ShellRoot {
     id: root
 
-    readonly property string base: Quickshell.env("SILERE_CAFFEINE_PROBE_ROOT")
+    readonly property string base: Quickshell.env("GALENE_CAFFEINE_PROBE_ROOT")
     readonly property string checkError: "could not check hypr-shell-caffeine.service"
     readonly property string toggleError: "Job for hypr-shell-caffeine.service failed: probe"
     readonly property string idleInhibitor: "probe-who 1000 probe 4242 sleep idle probe-why block"

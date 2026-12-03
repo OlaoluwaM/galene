@@ -73,7 +73,7 @@ export -f _pid_running _group_live _wait_gone _wait_for _group_size _comm_is
 # holds the suite's output open and a TERM-ignoring one would outlive timeout's own kill
 _owned_case() { # $1 = label, $2 = script
     local err rc=0
-    err="$(mktemp "${TMPDIR:-/tmp}/silere-probe-stop.XXXXXX")"
+    err="$(mktemp "${TMPDIR:-/tmp}/galene-probe-stop.XXXXXX")"
     timeout 10 bash -c "set -eu; source '$ROOT/scripts/probe-lib.sh'
         started=''
         trap 'for s in \$started; do kill -KILL -- \"-\$s\" \"\$s\" 2>/dev/null || true; done' EXIT
@@ -170,7 +170,7 @@ _owned_case "malformed pids never reach kill" '
 # a TERM aimed at the launcher must reach the runner on its private bus, whose cleanup stops the
 # probe; dbus-run-session itself would die and leave both running
 if command -v dbus-run-session >/dev/null 2>&1; then
-    scratch="$(mktemp -d "${TMPDIR:-/tmp}/silere-probe-launcher.XXXXXX")"
+    scratch="$(mktemp -d "${TMPDIR:-/tmp}/galene-probe-launcher.XXXXXX")"
     cat > "$scratch/runner.sh" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail

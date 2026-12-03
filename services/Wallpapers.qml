@@ -162,7 +162,7 @@ Singleton {
             // trace a failed retint leaves; without it the palette silently stays stale
             // a child that exits zero on TERM would otherwise log a failure with code 0
             if (!_applyProc.completedSuccessfully(code))
-                console.warn("silere-shell: wallpaper command failed:",
+                console.warn("galene: wallpaper command failed:",
                              _applyProc.timedOut ? "timed out" : code,
                              SafeText.lastNonEmptyLine(_applyErr.text, "", 160))
             if (root._hasPendingApply) {

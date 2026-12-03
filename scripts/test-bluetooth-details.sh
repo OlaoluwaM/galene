@@ -12,7 +12,7 @@ fi
 shift
 _probe_require_qs
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-bluetooth-details.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-bluetooth-details.XXXXXX")"
 probe_project="$probe_root/project"
 log="$probe_root/probe.log"
 probe_pid=""
@@ -27,9 +27,9 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-mkdir -p "$probe_project" "$probe_root/config/silere-shell" "$probe_root/runtime"
+mkdir -p "$probe_project" "$probe_root/config/galene" "$probe_root/runtime"
 chmod 0700 "$probe_root/runtime"
-printf '{"__version":1}\n' > "$probe_root/config/silere-shell/settings.json"
+printf '{"__version":1}\n' > "$probe_root/config/galene/settings.json"
 cp -a "$ROOT/services" "$ROOT/modules" "$probe_project/"
 cp "$ROOT/scripts/fixtures/bluetooth/Bluetooth.qml" "$probe_project/services/Bluetooth.qml"
 # Expose the internal type only inside this disposable test module.

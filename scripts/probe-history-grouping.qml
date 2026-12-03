@@ -678,7 +678,7 @@ ShellRoot {
         lateRows.clear()
         for (let i = 0; i < 3; i++)
             lateRows.append({ appName: "Late", id: i, time: root.day - i, urgency: 1, run: "late" })
-        const project = Quickshell.env("SILERE_PROBE_ROOT") || ""
+        const project = Quickshell.env("GALENE_PROBE_ROOT") || ""
         // made as a file of the menu module, the one place the grouping's type is known. The
         // list is made last, so it completes first, and its row files a history row as it does
         const source = `
@@ -830,7 +830,7 @@ ShellRoot {
     }
 
     Component.onCompleted: {
-        const project = Quickshell.env("SILERE_PROBE_ROOT") || ""
+        const project = Quickshell.env("GALENE_PROBE_ROOT") || ""
         const component = Qt.createComponent("file://" + project + "/modules/menu/HistoryGrouping.qml")
         if (component.status === Component.Error) {
             root.check(false, component.errorString().trim())

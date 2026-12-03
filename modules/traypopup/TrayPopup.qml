@@ -18,7 +18,7 @@ OverlayPopupWindow {
 
     screen: targetScreen
     popupState: TrayPopupState
-    layerNamespace: "silere-traypopup"
+    layerNamespace: "galene-traypopup"
     popupCard: card
 
     // right-click (or the item's own onlyMenu fallback) hands the item's menu to

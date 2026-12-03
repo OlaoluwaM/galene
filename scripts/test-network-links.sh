@@ -30,10 +30,10 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-links.XXXXXX")"
-mkdir -p "$probe_root/config/silere-shell" "$probe_root/runtime" "$probe_root/project" "$probe_root/bin"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-links.XXXXXX")"
+mkdir -p "$probe_root/config/galene" "$probe_root/runtime" "$probe_root/project" "$probe_root/bin"
 chmod 0700 "$probe_root/runtime"
-printf '{"__version":1}\n' > "$probe_root/config/silere-shell/settings.json"
+printf '{"__version":1}\n' > "$probe_root/config/galene/settings.json"
 _probe_project "$ROOT" scripts/probe-network-links.qml "$probe_root/project"
 # the probe takes the session idle and back, which the real singleton would take from the compositor
 rm "$probe_root/project/services"
@@ -97,7 +97,7 @@ esac
 EOF2
 chmod +x "$probe_root/bin/ip" "$probe_root/bin/nmcli"
 
-PATH="$probe_root/bin:$PATH" SILERE_LINKS_PROBE_ROOT="$probe_root" \
+PATH="$probe_root/bin:$PATH" GALENE_LINKS_PROBE_ROOT="$probe_root" \
     XDG_CONFIG_HOME="$probe_root/config" XDG_STATE_HOME="$probe_root/config" XDG_CACHE_HOME="$probe_root/config/cache" \
     XDG_RUNTIME_DIR="$probe_root/runtime" HYPRLAND_INSTANCE_SIGNATURE="" NIRI_SOCKET="" \
     QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \

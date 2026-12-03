@@ -27,7 +27,7 @@ ShellRoot {
 
     PersistentProperties {
         id: reloadProbe
-        reloadableId: "silereLogicReloadProbe"
+        reloadableId: "galeneLogicReloadProbe"
         property int phase: 0
         property int failures: 0
         property int checks: 0
@@ -215,7 +215,7 @@ ShellRoot {
     property var _orphanCheck: null
     readonly property string _orphanPidFile:
         (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp")
-        + "/silere-bounded-orphan-" + Quickshell.processId
+        + "/galene-bounded-orphan-" + Quickshell.processId
 
     function _check(condition: bool, label: string): void {
         root._checks++
@@ -1938,8 +1938,8 @@ ShellRoot {
                     && titleWidget._labelKey("md") === "md",
                 "window-title comparison keeps a dotted document name intact")
             root._check(titleWidget._withoutAppSuffix(
-                    "Silere settings — Mozilla Firefox", "Firefox")
-                    === "Silere settings",
+                    "Galene settings — Mozilla Firefox", "Firefox")
+                    === "Galene settings",
                 "a separately shown app is removed from branded title suffixes")
             root._check(titleWidget._withoutAppSuffix(
                     "Learn Firefox internals — Documentation", "Firefox")
@@ -1952,14 +1952,14 @@ ShellRoot {
             titleWidget._shownVisible = true
             titleWidget._shownShowApp = true
             titleWidget._shownApp = "Firefox"
-            titleWidget._shownTitle = "Silere settings — Mozilla Firefox"
+            titleWidget._shownTitle = "Galene settings — Mozilla Firefox"
             root._check(titleWidget._displayText === "Firefox "
-                    + ShellSettings.dotTextGlyph + " Silere settings"
-                    && titleWidget._spokenText === "Firefox, Silere settings",
+                    + ShellSettings.dotTextGlyph + " Galene settings"
+                    && titleWidget._spokenText === "Firefox, Galene settings",
                 "the visual and spoken window labels share the de-duplicated title")
             titleWidget._shownShowApp = false
             root._check(titleWidget._displayTitle
-                    === "Silere settings — Mozilla Firefox",
+                    === "Galene settings — Mozilla Firefox",
                 "title-only mode preserves application branding from the client")
             titleWidget._shownShowApp = true
             titleWidget._shownTitle = "Mozilla Firefox"
@@ -3041,7 +3041,7 @@ ShellRoot {
         root._check(wrapped[0] === "timeout" && wrapped[1] === "--kill-after=2"
                 && wrapped[2] === "30" && wrapped[3] === "bash"
                 && wrapped[4] === "-c" && wrapped[5] === Hooks._groupWaitScript
-                && wrapped[6] === "silere-hook"
+                && wrapped[6] === "galene-hook"
                 && wrapped[7] === "/hooks/notification" && wrapped[8] === "arg",
             "a hook runs under the wrapper that signals its whole process group")
         // SystemTools answers false until its scan lands, so the flag decides per run
@@ -3098,13 +3098,13 @@ ShellRoot {
         PowerActionState.confirm()
         root._check(!PowerActionState.open, "a cancelled countdown cannot be confirmed")
         // confirming really runs the action; only the sandbox stands between it and the session
-        if (Quickshell.env("SILERE_SANDBOX") === "1") {
+        if (Quickshell.env("GALENE_SANDBOX") === "1") {
             PowerActionState.request("logout", null)
             PowerActionState.confirm()
             root._check(!PowerActionState.open && !PowerActionState._armed,
                 "confirming closes the countdown before the action runs")
         } else {
-            root._check(false, "power action confirm checks need SILERE_SANDBOX=1")
+            root._check(false, "power action confirm checks need GALENE_SANDBOX=1")
         }
 
         root._check(Compositor.windowTitle("⠹ build") === "build"
@@ -3840,14 +3840,14 @@ ShellRoot {
     // and a supervised one gives up rather than respawning a command that cannot start
     function _runProcessChecks(): void {
         const missing = boundedProcessFactory.createObject(root, {
-            command: ["/nonexistent/silere-probe-binary"]
+            command: ["/nonexistent/galene-probe-binary"]
         })
         missing.exited.connect(function(code) {
             root._check(code === 127,
                 "a bounded process that cannot spawn still reports an exit")
             missing.destroy()
             const supervisedMissing = supervisedProcessFactory.createObject(root, {
-                command: ["/nonexistent/silere-probe-binary"],
+                command: ["/nonexistent/galene-probe-binary"],
                 superviseWhen: true
             })
             supervisedMissing.gaveUpChanged.connect(function() {
@@ -3878,7 +3878,7 @@ ShellRoot {
         }
         chained.exited.connect(function(code) {
             codes.push(code)
-            if (codes.length === 1) chained.exec(["/nonexistent/silere-probe-binary"])
+            if (codes.length === 1) chained.exec(["/nonexistent/galene-probe-binary"])
         })
         chained.runningChanged.connect(function() {
             if (codes.length > 0 && !chained.running) Qt.callLater(settle)
@@ -3905,7 +3905,7 @@ ShellRoot {
         }
         chained.exited.connect(function() {
             exits++
-            if (exits === 1) chained.exec(["/nonexistent/silere-probe-binary"])
+            if (exits === 1) chained.exec(["/nonexistent/galene-probe-binary"])
         })
         chained.runningChanged.connect(function() {
             if (exits > 0 && !chained.running) Qt.callLater(settle)
@@ -3993,7 +3993,7 @@ ShellRoot {
             command: ["bash", "-c",
                 '(trap \'\' TERM; sleep 30) & echo $! > "$1"; '
                     + 'trap \'\' TERM; sleep 30',
-                "silere-bounded-probe", root._orphanPidFile],
+                "galene-bounded-probe", root._orphanPidFile],
             timeoutMs: 80
         })
         const startedAt = Date.now()
@@ -4025,7 +4025,7 @@ ShellRoot {
                     'read -r orphan < "$1" || exit 1; [ -n "$orphan" ] || exit 1; '
                         + 'IFS= read -r line 2>/dev/null < "/proc/$orphan/stat" || exit 0; '
                         + 'line=${line##*) }; [ "${line%% *}" = Z ]',
-                    "silere-bounded-check", root._orphanPidFile]
+                    "galene-bounded-check", root._orphanPidFile]
             })
             root._orphanCheck.exited.connect(function(code) {
                 root._check(code === 0,
@@ -4086,7 +4086,7 @@ ShellRoot {
     }
 
     function _resume(): void {
-        if (Quickshell.env("SILERE_NIRI_FOCUS_PROBE") === "1") {
+        if (Quickshell.env("GALENE_NIRI_FOCUS_PROBE") === "1") {
             root._runNiriFocusChecks()
             return
         }
@@ -4132,7 +4132,7 @@ ShellRoot {
 
     FileView {
         id: niriFocusLog
-        path: Quickshell.env("SILERE_NIRI_FOCUS_LOG") || ""
+        path: Quickshell.env("GALENE_NIRI_FOCUS_LOG") || ""
         blockLoading: true
         blockAllReads: true
         printErrors: false

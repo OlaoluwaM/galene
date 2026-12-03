@@ -11,7 +11,7 @@ Singleton {
     property bool   _checked: false
     property int    _generation: 0
     // a test shell shares the desktop bus, so the real notification owner there is expected
-    readonly property bool _sandboxed: Quickshell.env("SILERE_SANDBOX") === "1"
+    readonly property bool _sandboxed: Quickshell.env("GALENE_SANDBOX") === "1"
     readonly property bool armed: SystemTools.hasBusctl
 
     function _check(): void {
@@ -68,8 +68,8 @@ Singleton {
             const name = (_out.text || "").trim()
             root.conflict = name
             if (name.length === 0) return
-            console.warn("silere-shell: notifications are owned by '" + name +
-                "', not silere — its notification server is inactive. Stop the other daemon to use silere's notifications.")
+            console.warn("galene: notifications are owned by '" + name +
+                "', not galene — its notification server is inactive. Stop the other daemon to use galene's notifications.")
         }
     }
 }

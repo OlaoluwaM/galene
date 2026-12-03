@@ -40,7 +40,7 @@ for scenario in blocked locked current future future-string hand-edit replaced r
     export XDG_CONFIG_HOME="$case_root/config-home" XDG_STATE_HOME="$case_root/state-home"
     export XDG_CACHE_HOME="$XDG_CONFIG_HOME/cache"
     export XDG_RUNTIME_DIR="$case_root/r" QT_QPA_PLATFORM=offscreen QT_NO_XDG_DESKTOP_PORTAL=1
-    directory="$XDG_CONFIG_HOME/silere-shell"
+    directory="$XDG_CONFIG_HOME/galene"
     settings="$directory/settings.json"
     backup="$directory/settings.v0.bak.json"
     log="$case_root/probe.log"

@@ -12,7 +12,7 @@ fi
 shift
 _probe_require_qs
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-brightness-write.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-brightness-write.XXXXXX")"
 probe_pid=""
 cleanup() {
     _probe_stop "$probe_pid"
@@ -21,9 +21,9 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-mkdir -p "$probe_root/config/silere-shell" "$probe_root/runtime" "$probe_root/project" "$probe_root/bin"
+mkdir -p "$probe_root/config/galene" "$probe_root/runtime" "$probe_root/project" "$probe_root/bin"
 chmod 0700 "$probe_root/runtime"
-printf '{"__version":1}\n' > "$probe_root/config/silere-shell/settings.json"
+printf '{"__version":1}\n' > "$probe_root/config/galene/settings.json"
 _probe_project "$ROOT" scripts/probe-brightness-write.qml "$probe_root/project"
 
 # brightnessctl -d DEVICE set VALUE -q: each write is held until the probe releases its
@@ -47,7 +47,7 @@ chmod +x "$probe_root/bin/brightnessctl"
 # only the first display's write is held; the second reports as soon as it runs
 touch "$probe_root/release-probe-b"
 
-PATH="$probe_root/bin:$PATH" SILERE_BRIGHTNESS_PROBE_ROOT="$probe_root" \
+PATH="$probe_root/bin:$PATH" GALENE_BRIGHTNESS_PROBE_ROOT="$probe_root" \
     XDG_CONFIG_HOME="$probe_root/config" XDG_STATE_HOME="$probe_root/config" XDG_CACHE_HOME="$probe_root/config/cache" \
     XDG_RUNTIME_DIR="$probe_root/runtime" QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \
     QT_NO_XDG_DESKTOP_PORTAL=1 setsid qs -p "$probe_root/project/probe-brightness-write.qml" --no-color >"$probe_root/probe.log" 2>&1 &

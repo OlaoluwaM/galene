@@ -19,7 +19,7 @@ Singleton {
     }
 
     // a test shell reads the real battery and CPU sensors, so its alerts would reach the live desktop's notification daemon
-    readonly property bool _sandboxed: Quickshell.env("SILERE_SANDBOX") === "1"
+    readonly property bool _sandboxed: Quickshell.env("GALENE_SANDBOX") === "1"
 
     function _send(summary: string, body: string, urgency: string): bool {
         if (!SystemTools.ready || !SystemTools.hasNotifySend || _sandboxed) return false
@@ -27,7 +27,7 @@ Singleton {
             "notify-send",
             "--urgency=" + urgency,
             "--expire-time=" + ShellSettings.sysAlertTimeout,
-            "--app-name=silere-shell",
+            "--app-name=galene",
             summary,
             body
         ])

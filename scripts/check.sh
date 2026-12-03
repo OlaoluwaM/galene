@@ -2,18 +2,18 @@
 set -eu
 export LC_ALL=C
 # every shell this launches must leave the desktop's alerts alone
-export SILERE_SANDBOX=1
+export GALENE_SANDBOX=1
 # qt sends its startup warnings (the LC_ALL=C one above) to the user's journal once stderr is redirected
 export QT_FORCE_STDERR_LOGGING=1
 # the stack-motion probe draws on the live compositor, which stops giving other surfaces frames
 # once idle locks the session; a run outlasts the idle timeout, so it holds idle off for its
 # length. The probe call keeps a host without logind access running unguarded. The re-exec
 # keeps the bash already running the script, not whichever one PATH finds
-if [ "${SILERE_CHECK_IDLE_HELD:-0}" != 1 ] && command -v systemd-inhibit >/dev/null 2>&1 \
-    && systemd-inhibit --what=idle --who=silere-check --why=probe true >/dev/null 2>&1; then
-  export SILERE_CHECK_IDLE_HELD=1
-  exec systemd-inhibit --what=idle --who=silere-check \
-    --why="Silere checks draw on the live display" "$BASH" "${BASH_SOURCE[0]}" "$@"
+if [ "${GALENE_CHECK_IDLE_HELD:-0}" != 1 ] && command -v systemd-inhibit >/dev/null 2>&1 \
+    && systemd-inhibit --what=idle --who=galene-check --why=probe true >/dev/null 2>&1; then
+  export GALENE_CHECK_IDLE_HELD=1
+  exec systemd-inhibit --what=idle --who=galene-check \
+    --why="Galene checks draw on the live display" "$BASH" "${BASH_SOURCE[0]}" "$@"
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -41,10 +41,10 @@ section "versions"
 # reported, never judged: the dependency section below is what fails on a missing qs
 _first_line() { head -n 1 2>/dev/null || true; }
 
-if silere_ver="$(git describe --tags --always --dirty 2>/dev/null)" && [ -n "$silere_ver" ]; then
-  info "silere" "$silere_ver"
+if galene_ver="$(git describe --tags --always --dirty 2>/dev/null)" && [ -n "$galene_ver" ]; then
+  info "galene" "$galene_ver"
 else
-  info "silere" "unknown (not a git checkout)"
+  info "galene" "unknown (not a git checkout)"
 fi
 
 if command -v qs >/dev/null 2>&1; then
@@ -89,7 +89,7 @@ fi
 
 section "structural lint"
 if [ -f scripts/ci-lint.sh ]; then
-  lint_log="$(mktemp "${TMPDIR:-/tmp}/silere-ci-lint.XXXXXX.log")"
+  lint_log="$(mktemp "${TMPDIR:-/tmp}/galene-ci-lint.XXXXXX.log")"
   if bash scripts/ci-lint.sh >"$lint_log" 2>&1; then
     ok "ci-lint" "structural checks passed"
   else
@@ -184,11 +184,11 @@ elif [ "${#_backlights[@]}" -eq 1 ]; then
 elif command -v brightnessctl >/dev/null 2>&1; then
   warn "backlight" "no display backlight detected"
 fi
-_cfg_home="$(_silere_xdg_home "${XDG_CONFIG_HOME:-}" .config)" || {
+_cfg_home="$(_galene_xdg_home "${XDG_CONFIG_HOME:-}" .config)" || {
   fail "XDG config" "HOME must be an absolute path"
   _cfg_home=""
 }
-_data_home="$(_silere_xdg_home "${XDG_DATA_HOME:-}" .local/share)" || _data_home=""
+_data_home="$(_galene_xdg_home "${XDG_DATA_HOME:-}" .local/share)" || _data_home=""
 _wayland_socket() {
   [ -n "${WAYLAND_DISPLAY:-}" ] || return 1
   case "$WAYLAND_DISPLAY" in
@@ -255,12 +255,12 @@ fi
 _autostart_hit=""
 for _cdir in "$_cfg_home/hypr" "$_cfg_home/niri"; do
   [ -n "$_cfg_home" ] && [ -d "$_cdir" ] || continue
-  # A theme rule or comment may mention Silere without launching it. Accept a
-  # "silere-shell begin" marker comment or a real Hyprland/niri/Lua startup
+  # A theme rule or comment may mention Galene without launching it. Accept a
+  # "galene begin" marker comment or a real Hyprland/niri/Lua startup
   # directive whose command names the launcher (packaged install) or the
   # shell.qml path (checkout install).
   _autostart_hit="$(grep -rliE \
-    '^[[:space:]]*(#|//|--)[[:space:]]*silere-shell begin[[:space:]]*$|^[[:space:]]*(exec-once[[:space:]]*=|spawn-at-startup([[:space:]]|")|hl\.exec_cmd\().*(silere-shell|silere-shell/shell\.qml)' \
+    '^[[:space:]]*(#|//|--)[[:space:]]*galene begin[[:space:]]*$|^[[:space:]]*(exec-once[[:space:]]*=|spawn-at-startup([[:space:]]|")|hl\.exec_cmd\().*(galene|galene/shell\.qml)' \
     "$_cdir" 2>/dev/null | head -n 1 || true)"
   [ -n "$_autostart_hit" ] && break
 done
@@ -275,9 +275,9 @@ if [ -z "$_autostart_hit" ] && command -v systemctl >/dev/null 2>&1; then
   for _udir in "${_unit_dirs[@]}"; do
     [ -d "$_udir" ] || continue
     # the launcher binary or the checkout's shell.qml, never a path that merely lives
-    # under silere-shell/ — unrelated helper units can sort first too
+    # under galene/ — unrelated helper units can sort first too
     _autostart_unit="$(grep -rlE \
-      "^[[:space:]]*ExecStart=.*(shell\\.qml|silere-shell([[:space:]\"']|\$))" \
+      "^[[:space:]]*ExecStart=.*(shell\\.qml|galene([[:space:]\"']|\$))" \
       "$_udir" 2>/dev/null | head -n 1 || true)"
     [ -n "$_autostart_unit" ] && break
   done
@@ -302,9 +302,9 @@ if [ -n "$_autostart_hit" ]; then
 elif $_autostart_unit_live; then
   ok "autostart" "started by ${_autostart_unit##*/}"
 elif [ -n "$_autostart_unit" ]; then
-  warn "autostart" "${_autostart_unit##*/} launches Silere but is neither enabled nor running"
+  warn "autostart" "${_autostart_unit##*/} launches Galene but is neither enabled nor running"
 elif [ -n "$_cfg_home" ] && { [ -d "$_cfg_home/hypr" ] || [ -d "$_cfg_home/niri" ]; }; then
-  warn "autostart" "no Silere startup directive in the compositor config; it will not start on login"
+  warn "autostart" "no Galene startup directive in the compositor config; it will not start on login"
 fi
 
 # These modules are imported unconditionally, so their packaging is required
@@ -316,20 +316,20 @@ source "$ROOT/scripts/lib/qml-modules.sh"
 # The shared module list owns the floor. Check the installed runtime before a missing
 # property makes the failure look like a QML problem.
 if [ "$qs_usable" -eq 1 ]; then
-  qs_version="$(_silere_quickshell_version || true)"
+  qs_version="$(_galene_quickshell_version || true)"
   if [ -z "$qs_version" ]; then
-    warn "qs version" "cannot read a version from qs --version; Silere needs $SILERE_MIN_QUICKSHELL or newer"
-  elif _silere_version_at_least "$qs_version" "$SILERE_MIN_QUICKSHELL"; then
-    ok "qs version" "$qs_version (floor $SILERE_MIN_QUICKSHELL)"
+    warn "qs version" "cannot read a version from qs --version; Galene needs $GALENE_MIN_QUICKSHELL or newer"
+  elif _galene_version_at_least "$qs_version" "$GALENE_MIN_QUICKSHELL"; then
+    ok "qs version" "$qs_version (floor $GALENE_MIN_QUICKSHELL)"
   else
-    fail "qs version" "$qs_version is older than the required $SILERE_MIN_QUICKSHELL"
+    fail "qs version" "$qs_version is older than the required $GALENE_MIN_QUICKSHELL"
   fi
 fi
 
 require_qml_module() {
   local module="$1" rel found=""
   rel="${module//./\/}/qmldir"
-  for _d in "${_silere_qml_import_roots[@]}"; do
+  for _d in "${_galene_qml_import_roots[@]}"; do
     if [ -f "$_d/$rel" ]; then found="$_d/$rel"; break; fi
   done
   if [ -n "$found" ]; then
@@ -339,7 +339,7 @@ require_qml_module() {
   fi
 }
 
-for _module in "${SILERE_REQUIRED_QML_MODULES[@]}"; do
+for _module in "${GALENE_REQUIRED_QML_MODULES[@]}"; do
   require_qml_module "$_module"
 done
 
@@ -389,19 +389,19 @@ if command -v matugen >/dev/null 2>&1; then
   [ -f config/MatugenPalette.qml ] \
     && ok "theme" "bundled fallback + live palette loader" \
     || fail "theme" "config/MatugenPalette.qml missing"
-  # The deployment declares the shell's template as [templates.silere-shell] in
+  # The deployment declares the shell's template as [templates.galene] in
   # matugen's config, so the entry is the source of truth for where the template
   # lives and where the palette lands; a hand-copied template is the fallback.
   _matugen_cfg="$_cfg_home/matugen/config.toml"
   _tmpl=""
   if [ -f "$_matugen_cfg" ]; then
     _tmpl="$(awk -F'"' '
-      /^\[templates\.silere-shell\]/ { inside = 1; next }
+      /^\[templates\.galene\]/ { inside = 1; next }
       /^\[/ { inside = 0 }
       inside && /^[[:space:]]*input_path[[:space:]]*=/ { print $2; exit }
     ' "$_matugen_cfg")"
   fi
-  [ -n "$_tmpl" ] || _tmpl="$_cfg_home/matugen/templates/silere-shell/Theme.json"
+  [ -n "$_tmpl" ] || _tmpl="$_cfg_home/matugen/templates/galene/Theme.json"
   if [ -f "$_tmpl" ]; then
     ok "matugen tmpl" "$_tmpl"
     # An installed template predating a new palette role can regenerate incomplete JSON,
@@ -418,19 +418,19 @@ if command -v matugen >/dev/null 2>&1; then
       ok "matugen roles" "template provides every palette role the shell reads"
     fi
   else
-    warn "matugen tmpl" "no silere-shell template at $_tmpl — declare [templates.silere-shell] in $_matugen_cfg or: cp matugen/matugen-theme.json $_tmpl"
+    warn "matugen tmpl" "no galene template at $_tmpl — declare [templates.galene] in $_matugen_cfg or: cp matugen/matugen-theme.json $_tmpl"
   fi
   if [ -f "$_matugen_cfg" ] && awk '
-      /^\[templates\.silere-shell\]/ { inside = 1; next }
+      /^\[templates\.galene\]/ { inside = 1; next }
       /^\[/ { inside = 0 }
-      inside && /output_path.*silere-shell\.json/ { found = 1 }
+      inside && /output_path.*galene\.json/ { found = 1 }
       END { exit !found }
     ' "$_matugen_cfg"; then
     ok "matugen cfg" "writes the live per-user palette"
   else
-    warn "matugen cfg" "no [templates.silere-shell] entry writing silere-shell.json in $_matugen_cfg"
+    warn "matugen cfg" "no [templates.galene] entry writing galene.json in $_matugen_cfg"
   fi
-  _palette="$_cfg_home/matugen/silere-shell.json"
+  _palette="$_cfg_home/matugen/galene.json"
   if [ -f "$_palette" ]; then
     _missing=""
     for _role in background surface text subtext accent error warning success; do
@@ -451,7 +451,7 @@ section "headless QML probe"
 ok "qml" "checking files; this can take a few seconds"
 # teed rather than captured: the probe streams progress over several seconds
 # diagnostic runs may skip missing tools; the development shell requires them
-qml_log="$(mktemp "${TMPDIR:-/tmp}/silere-qml.XXXXXX.log")"
+qml_log="$(mktemp "${TMPDIR:-/tmp}/galene-qml.XXXXXX.log")"
 bash scripts/test-qml-headless.sh 2>&1 | tee "$qml_log"
 qml_code=${PIPESTATUS[0]}
 if [ "$qml_code" -ne 0 ]; then
@@ -528,14 +528,14 @@ if [ "$qs_usable" = 1 ]; then
     # names; timeout sits inside it so its status still reaches the caller
     _run_shell_probe() { # logfile [ENV=val ...]
       local _log="$1"; shift
-      dbus-run-session -- timeout --kill-after=2s 5s env SILERE_UNMAPPED_BARS=1 \
+      dbus-run-session -- timeout --kill-after=2s 5s env GALENE_UNMAPPED_BARS=1 \
         QSG_USE_SIMPLE_ANIMATION_DRIVER=0 QML_DISABLE_DISK_CACHE=1 QT_NO_XDG_DESKTOP_PORTAL=1 "$@" \
         qs "${smoke_flags[@]}" -p shell.qml --no-color >"$_log" 2>&1
     }
 
     _smoke_cleanup() {
       if [ -n "$smoke_log" ]; then rm -f "$smoke_log"; fi
-      _silere_cleanup_smoke_config "$smoke_home"
+      _galene_cleanup_smoke_config "$smoke_home"
       if [ -n "$cov_log" ]; then rm -f "$cov_log"; fi
       if [ -n "$cov_cfg" ]; then rm -rf "$cov_cfg"; fi
       if [ -n "$bad_log" ]; then rm -f "$bad_log"; fi
@@ -545,14 +545,14 @@ if [ "$qs_usable" = 1 ]; then
     trap _smoke_cleanup EXIT
 
     code=0
-    SILERE_SMOKE_CONFIG_READY=0
-    smoke_log="$(mktemp "${TMPDIR:-/tmp}/silere-qs-smoke.XXXXXX.log")"
-    smoke_home="$(mktemp -d "${TMPDIR:-/tmp}/silere-qs-smoke-cfg.XXXXXX")"
+    GALENE_SMOKE_CONFIG_READY=0
+    smoke_log="$(mktemp "${TMPDIR:-/tmp}/galene-qs-smoke.XXXXXX.log")"
+    smoke_home="$(mktemp -d "${TMPDIR:-/tmp}/galene-qs-smoke-cfg.XXXXXX")"
     # The real settings decide whether this installation starts. Run against a private
     # copy because the shell may update its own settings or history during the dwell.
-    _silere_run_smoke_probe "$_cfg_home" "$smoke_home" "$smoke_log" || code=$?
-    if [ "$SILERE_SMOKE_CONFIG_READY" -ne 1 ]; then
-      fail "startup" "could not prepare a private copy of the Silere configuration"
+    _galene_run_smoke_probe "$_cfg_home" "$smoke_home" "$smoke_log" || code=$?
+    if [ "$GALENE_SMOKE_CONFIG_READY" -ne 1 ]; then
+      fail "startup" "could not prepare a private copy of the Galene configuration"
       smoke_ready=0
     else
       smoke_ready=1
@@ -583,13 +583,13 @@ if [ "$qs_usable" = 1 ]; then
       if [ -z "$cov_keys" ]; then
         warn "off-path load" "no default-off settings found; coverage pass skipped"
       else
-        cov_cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-qs-cov.XXXXXX")"
-        mkdir -p "$cov_cfg/silere-shell"
+        cov_cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-qs-cov.XXXXXX")"
+        mkdir -p "$cov_cfg/galene"
         { printf '{\n'
           printf '%s\n' "$cov_keys" | sed '$!s/.*/  "&": true,/; $s/.*/  "&": true/'
           printf '}\n'
-        } > "$cov_cfg/silere-shell/settings.json"
-        cov_log="$(mktemp "${TMPDIR:-/tmp}/silere-qs-cov.XXXXXX.log")"
+        } > "$cov_cfg/galene/settings.json"
+        cov_log="$(mktemp "${TMPDIR:-/tmp}/galene-qs-cov.XXXXXX.log")"
         code=0
         _run_shell_probe "$cov_log" XDG_CONFIG_HOME="$cov_cfg" XDG_CACHE_HOME="$cov_cfg/cache" || code=$?
         if [ "$code" -ne 124 ]; then
@@ -616,15 +616,15 @@ if [ "$qs_usable" = 1 ]; then
       # settings.json is hand-editable and the README says so, so a truncated or
       # retyped file is a real user state, not a hypothetical. The loader must keep
       # the shell up and leave a file it could not read alone.
-      bad_cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-qs-bad.XXXXXX")"
-      bad_log="$(mktemp "${TMPDIR:-/tmp}/silere-qs-bad.XXXXXX.log")"
+      bad_cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-qs-bad.XXXXXX")"
+      bad_log="$(mktemp "${TMPDIR:-/tmp}/galene-qs-bad.XXXXXX.log")"
       bad_failures=""
       for _case in '{"barHeight": 3' '[1,2,3]' 'null' '' \
         '{"barHeight":"tall","osdEnabled":42,"barPosition":"sideways"}' \
         '{"__version":999,"unknownFutureKey":"keep","barHeight":40}'
       do
-        mkdir -p "$bad_cfg/silere-shell"
-        printf '%s' "$_case" > "$bad_cfg/silere-shell/settings.json"
+        mkdir -p "$bad_cfg/galene"
+        printf '%s' "$_case" > "$bad_cfg/galene/settings.json"
         code=0
         _run_shell_probe "$bad_log" XDG_CONFIG_HOME="$bad_cfg" XDG_CACHE_HOME="$bad_cfg/cache" || code=$?
         if [ "$code" -ne 124 ]; then

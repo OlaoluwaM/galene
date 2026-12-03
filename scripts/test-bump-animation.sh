@@ -13,10 +13,10 @@ shift
 
 _probe_require_qs
 
-log="$(mktemp "${TMPDIR:-/tmp}/silere-bump.XXXXXX.log")"
-cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-bump-cfg.XXXXXX")"
-runtime="$(mktemp -d "${TMPDIR:-/tmp}/silere-bump-runtime.XXXXXX")"
-probe_project="$(mktemp -d "${TMPDIR:-/tmp}/silere-bump-project.XXXXXX")"
+log="$(mktemp "${TMPDIR:-/tmp}/galene-bump.XXXXXX.log")"
+cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-bump-cfg.XXXXXX")"
+runtime="$(mktemp -d "${TMPDIR:-/tmp}/galene-bump-runtime.XXXXXX")"
+probe_project="$(mktemp -d "${TMPDIR:-/tmp}/galene-bump-project.XXXXXX")"
 chmod 0700 "$runtime"
 _probe_project "$ROOT" scripts/probe-bump-animation.qml "$probe_project"
 probe_pid=""
@@ -28,8 +28,8 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-mkdir -p "$cfg/silere-shell"
-printf '{"__version":1}\n' > "$cfg/silere-shell/settings.json"
+mkdir -p "$cfg/galene"
+printf '{"__version":1}\n' > "$cfg/galene/settings.json"
 
 XDG_CONFIG_HOME="$cfg" XDG_STATE_HOME="$cfg" XDG_CACHE_HOME="$cfg/cache" XDG_RUNTIME_DIR="$runtime" \
     QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \

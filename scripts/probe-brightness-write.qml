@@ -71,7 +71,7 @@ ShellRoot {
                 root.check(Brightness._device === "probe-b" && Brightness.lastError === "",
                     "the display switches while the first write is in flight")
                 Quickshell.execDetached(["touch",
-                    Quickshell.env("SILERE_BRIGHTNESS_PROBE_ROOT") + "/release-probe-a"])
+                    Quickshell.env("GALENE_BRIGHTNESS_PROBE_ROOT") + "/release-probe-a"])
                 break
             case 4:
                 root.check(Brightness.lastError === "",

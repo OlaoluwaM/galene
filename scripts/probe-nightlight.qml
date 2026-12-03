@@ -8,7 +8,7 @@ import "services"
 ShellRoot {
     id: root
 
-    readonly property string base: Quickshell.env("SILERE_NIGHTLIGHT_PROBE_ROOT")
+    readonly property string base: Quickshell.env("GALENE_NIGHTLIGHT_PROBE_ROOT")
     readonly property string checkError: "Could not check sunsetr.service"
     readonly property string toggleError: "Job for sunsetr.service failed: probe"
 

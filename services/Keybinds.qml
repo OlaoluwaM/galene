@@ -53,7 +53,7 @@ Singleton {
             root._parsed = true
         } catch (e) {
             root._clear()
-            console.warn("silere-shell: failed to parse keybindsFile, keybinds popup stays dormant:", String(e))
+            console.warn("galene: failed to parse keybindsFile, keybinds popup stays dormant:", String(e))
         }
     }
 
@@ -81,7 +81,7 @@ Singleton {
         onLoadFailed: (error) => {
             root._clear()
             if (root._path.length > 0)
-                console.warn("silere-shell: could not read keybindsFile, keybinds popup stays dormant:", error)
+                console.warn("galene: could not read keybindsFile, keybinds popup stays dormant:", error)
         }
     }
 

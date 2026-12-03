@@ -34,10 +34,10 @@ if [ "$count" -eq 0 ]; then
     exit 1
 fi
 
-log="$(mktemp "${TMPDIR:-/tmp}/silere-mutate.XXXXXX.log")"
-cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-mutate-cfg.XXXXXX")"
-runtime="$(mktemp -d "${TMPDIR:-/tmp}/silere-mutate-runtime.XXXXXX")"
-probe_project="$(mktemp -d "${TMPDIR:-/tmp}/silere-mutate-project.XXXXXX")"
+log="$(mktemp "${TMPDIR:-/tmp}/galene-mutate.XXXXXX.log")"
+cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-mutate-cfg.XXXXXX")"
+runtime="$(mktemp -d "${TMPDIR:-/tmp}/galene-mutate-runtime.XXXXXX")"
+probe_project="$(mktemp -d "${TMPDIR:-/tmp}/galene-mutate-project.XXXXXX")"
 chmod 0700 "$runtime"
 _probe_project "$ROOT" "$PROBE_SOURCE" "$probe_project"
 probe_pid=""
@@ -48,12 +48,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
-mkdir -p "$cfg/silere-shell"
-printf '{"__version":1}\n' > "$cfg/silere-shell/settings.json"
+mkdir -p "$cfg/galene"
+printf '{"__version":1}\n' > "$cfg/galene/settings.json"
 
 printf 'sweeping the settings schema against %s live surfaces\n' "$count"
 XDG_CONFIG_HOME="$cfg" XDG_STATE_HOME="$cfg" XDG_CACHE_HOME="$cfg/cache" XDG_RUNTIME_DIR="$runtime" \
-    SILERE_PROBE_ROOT="$ROOT" SILERE_PROBE_LIST="$list" \
+    GALENE_PROBE_ROOT="$ROOT" GALENE_PROBE_LIST="$list" \
     QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \
     QT_NO_XDG_DESKTOP_PORTAL=1 setsid qs -p "$probe_project/probe-mutate.qml" --no-color >"$log" 2>&1 &
 probe_pid=$!

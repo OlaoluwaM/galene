@@ -23,12 +23,12 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-caffeine.XXXXXX")"
-mkdir -p "$probe_root/config/silere-shell" "$probe_root/runtime" "$probe_root/project" "$probe_root/bin"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-caffeine.XXXXXX")"
+mkdir -p "$probe_root/config/galene" "$probe_root/runtime" "$probe_root/project" "$probe_root/bin"
 chmod 0700 "$probe_root/runtime"
 # the checked-in defaults name no unit, which leaves caffeine unavailable
 printf '{"__version":1,"caffeineUnit":"hypr-shell-caffeine.service"}\n' \
-    > "$probe_root/config/silere-shell/settings.json"
+    > "$probe_root/config/galene/settings.json"
 _probe_project "$ROOT" scripts/probe-caffeine.qml "$probe_root/project"
 # the probe holds the session idle to keep the drift and inhibitor polls out of its call
 # counts, which the real singleton would take from the compositor. They stay up through
@@ -132,7 +132,7 @@ EOF2
 chmod +x "$probe_root/bin/systemctl" "$probe_root/bin/systemd-inhibit" \
     "$probe_root/bin/systemd-run" "$probe_root/bin/dbus-monitor"
 
-PATH="$probe_root/bin:$PATH" SILERE_CAFFEINE_PROBE_ROOT="$probe_root" \
+PATH="$probe_root/bin:$PATH" GALENE_CAFFEINE_PROBE_ROOT="$probe_root" \
     XDG_CONFIG_HOME="$probe_root/config" XDG_STATE_HOME="$probe_root/config" XDG_CACHE_HOME="$probe_root/config/cache" \
     XDG_RUNTIME_DIR="$probe_root/runtime" HYPRLAND_INSTANCE_SIGNATURE="" NIRI_SOCKET="" \
     QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \

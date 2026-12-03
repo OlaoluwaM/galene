@@ -297,8 +297,8 @@ Singleton {
         dnd:         { glyph: "󰂛", label: "Do Not Disturb",  group: "network", setting: "" },
         // no setting: it exists only while airplane mode holds the radios down, same
         // rationale as dnd above. Group "network" keeps it in the session-modes family;
-        // where it actually sits is the deployed zone order's call (silere.nix seats it
-        // right of the clock), and a group divider marks it off there either way
+        // where it actually sits is the deployed zone order's call (the deploying config
+        // seats it right of the clock), and a group divider marks it off there either way
         airplane:    { glyph: "󰀝", label: "Airplane Mode",   group: "network", setting: "" },
         volume:      { glyph: "󰕾", label: "Volume",          group: "levels", setting: "barShowVolume" },
         brightness:  { glyph: "󰃟", label: "Brightness",      group: "levels", setting: "barShowBrightness" },
@@ -781,7 +781,7 @@ Singleton {
         // below is already refused and the warning would fire on every exit
         if (!root._loaded || !_store.writeAllowed || ConfigStore.readOnly) return
         if (!ConfigStore.ready)
-            console.warn("silere-shell: saving settings before config dir is ready:",
+            console.warn("galene: saving settings before config dir is ready:",
                 ConfigStore.directory)
         _store.flush(true)   // blocking write, so the reload-time save actually lands
     }
@@ -820,7 +820,7 @@ Singleton {
         }
         onSaveFailed: error => {
             root._writeError = "Could not save settings. Changes may be lost."
-            console.warn("silere-shell: failed to save settings.json:", error)
+            console.warn("galene: failed to save settings.json:", error)
         }
     }
 
@@ -857,7 +857,7 @@ Singleton {
         onSaveFailed: (error) => {
             root._backupWriteSucceeded = false
             root._backupError = "Could not back up settings."
-            console.warn("silere-shell: failed to back up settings.json:", error)
+            console.warn("galene: failed to back up settings.json:", error)
         }
     }
 
@@ -899,7 +899,7 @@ Singleton {
             _futureSettings = fromFuture ? parsed : ({})
             _futureTouched = ({})
             if (fromFuture)
-                console.warn("silere-shell: settings.json is from newer version", onDiskVersion,
+                console.warn("galene: settings.json is from newer version", onDiskVersion,
                     "— preserving unknown values")
             // assign only what differs, so a hand edit can't bounce every key through its default
             _applying = true
@@ -953,7 +953,7 @@ Singleton {
         } catch(e) {
             _store.writeAllowed = false
             root._readError = "Could not read settings.json. Current settings were kept."
-            console.warn("silere-shell: failed to parse settings.json, keeping current settings:", String(e))
+            console.warn("galene: failed to parse settings.json, keeping current settings:", String(e))
         }
         _applying = false
         _loaded = true

@@ -13,7 +13,7 @@ ShellRoot {
 
     PersistentProperties {
         id: progress
-        reloadableId: "silereNotificationReloadProbe"
+        reloadableId: "galeneNotificationReloadProbe"
         property int phase: 0
         property int checks: 0
         property int failures: 0

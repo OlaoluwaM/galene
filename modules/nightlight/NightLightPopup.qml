@@ -18,7 +18,7 @@ OverlayPopupWindow {
 
     screen: targetScreen
     popupState: NightLightPopupState
-    layerNamespace: "silere-nightlight"
+    layerNamespace: "galene-nightlight"
     popupCard: card
 
     FloatingPopupCard {

@@ -54,12 +54,12 @@ if [ "$count" -eq 0 ]; then
     exit 1
 fi
 
-log="$(mktemp "${TMPDIR:-/tmp}/silere-surfaces.XXXXXX.log")"
-default_cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-surfaces-cfg.XXXXXX")"
-a11y_cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-surfaces-cfg.XXXXXX")"
-allon_cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-surfaces-cfg.XXXXXX")"
-scale_cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-surfaces-cfg.XXXXXX")"
-probe_runtime="$(mktemp -d "${TMPDIR:-/tmp}/silere-surfaces-runtime.XXXXXX")"
+log="$(mktemp "${TMPDIR:-/tmp}/galene-surfaces.XXXXXX.log")"
+default_cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-surfaces-cfg.XXXXXX")"
+a11y_cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-surfaces-cfg.XXXXXX")"
+allon_cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-surfaces-cfg.XXXXXX")"
+scale_cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-surfaces-cfg.XXXXXX")"
+probe_runtime="$(mktemp -d "${TMPDIR:-/tmp}/galene-surfaces-runtime.XXXXXX")"
 chmod 0700 "$probe_runtime"
 probe_pid=""
 cleanup() {
@@ -73,14 +73,14 @@ trap cleanup EXIT
 # this pass at the live one instead made the result depend on whose machine it ran
 # on — a section only reachable from a default value went untested for anyone who
 # had changed that value. check.sh's smoke pass still launches on the real config.
-mkdir -p "$default_cfg/silere-shell"
+mkdir -p "$default_cfg/galene"
 
 # Reduce motion zeroes every Motion token and high contrast swaps the whole line
 # palette, so both change what the sections actually build. check.sh's off-path
 # pass deliberately excludes reduceMotion, which leaves that mode untested.
-mkdir -p "$a11y_cfg/silere-shell"
+mkdir -p "$a11y_cfg/galene"
 printf '{"__version":1,"reduceMotion":true,"highContrast":true}\n' \
-    > "$a11y_cfg/silere-shell/settings.json"
+    > "$a11y_cfg/galene/settings.json"
 
 # check.sh loads every default-off option once, but never opens a settings section
 # under them, and the a11y pass above builds the sections with those options off.
@@ -90,20 +90,20 @@ printf '{"__version":1,"reduceMotion":true,"highContrast":true}\n' \
 allon_keys="$(sed -n 's/.*property bool[[:space:]]\{1,\}\([A-Za-z_][A-Za-z0-9_]*\)[[:space:]]*:[[:space:]]*false.*/\1/p' \
     services/ShellSettings.qml \
     | grep -vxE '_loaded|neutralAccentAuto|reduceMotion' || true)"
-mkdir -p "$allon_cfg/silere-shell"
+mkdir -p "$allon_cfg/galene"
 if [ -n "$allon_keys" ]; then
     { printf '{\n'
       printf '%s\n' "$allon_keys" | sed '$!s/.*/  "&": true,/; $s/.*/  "&": true/'
       printf '}\n'
-    } > "$allon_cfg/silere-shell/settings.json"
+    } > "$allon_cfg/galene/settings.json"
 else
-    printf '{"__version":1}\n' > "$allon_cfg/silere-shell/settings.json"
+    printf '{"__version":1}\n' > "$allon_cfg/galene/settings.json"
 fi
 
 # Every pass above leaves uiScale at 1.0, because the all-on keys are derived from
 # bool properties only. Row heights, icon cells and every wrapping label are computed
 # from font metrics, so the largest type is a distinct layout with its own failures.
-mkdir -p "$scale_cfg/silere-shell"
+mkdir -p "$scale_cfg/galene"
 ui_max="$(sed -n 's/.*k: "uiScale".*max: \([0-9.]*\).*/\1/p' services/ShellSettings.qml | head -1)"
 [ -n "$ui_max" ] || { echo "test-surfaces: cannot read the uiScale max from the schema" >&2; exit 1; }
 # icon size is a second size axis and multiplies with uiScale, so the largest pass
@@ -111,14 +111,14 @@ ui_max="$(sed -n 's/.*k: "uiScale".*max: \([0-9.]*\).*/\1/p' services/ShellSetti
 icon_max="$(sed -n 's/.*k: "barIconSize".*max: \([0-9]*\).*/\1/p' services/ShellSettings.qml | head -1)"
 [ -n "$icon_max" ] || { echo "test-surfaces: cannot read the barIconSize max from the schema" >&2; exit 1; }
 printf '{"__version":1,"uiScale":%s,"barIconSize":%s}\n' "$ui_max" "$icon_max" \
-    > "$scale_cfg/silere-shell/settings.json"
+    > "$scale_cfg/galene/settings.json"
 
 # Never pkill — a name match would take down the user's shell.
 run_probe() {  # $1 = label, $2 = XDG_CONFIG_HOME, $3 = Qt scale
     local qt_scale="${3:-1}"
     : > "$log"
     XDG_CONFIG_HOME="$2" XDG_CACHE_HOME="$2/cache" XDG_RUNTIME_DIR="$probe_runtime" \
-        SILERE_PROBE_ROOT="$ROOT" SILERE_PROBE_LIST="$list" \
+        GALENE_PROBE_ROOT="$ROOT" GALENE_PROBE_LIST="$list" \
         QT_SCALE_FACTOR="$qt_scale" \
         QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \
         QT_NO_XDG_DESKTOP_PORTAL=1 setsid qs -p "$PROBE" --no-color >"$log" 2>&1 &

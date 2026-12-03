@@ -12,7 +12,7 @@ Singleton {
     // QML categories default to Debug; mic holder changes stay at Info.
     // Stream names and ids only.
     readonly property LoggingCategory log: LoggingCategory {
-        name: "silere.audio"
+        name: "galene.audio"
         defaultLogLevel: LoggingCategory.Info
     }
 
@@ -123,8 +123,8 @@ Singleton {
     // handler runs only when the set of holders changes, not on every node event
     readonly property string micHolders: micStreams.map(n => `${n.name || "unnamed"} (${n.id})`).join(", ")
     onMicHoldersChanged: {
-        if (root.micHolders === "") console.info(root.log, "silere-shell: mic released")
-        else console.info(root.log, "silere-shell: mic in use by:", root.micHolders)
+        if (root.micHolders === "") console.info(root.log, "galene: mic released")
+        else console.info(root.log, "galene: mic in use by:", root.micHolders)
     }
 
     // Both nodes must be bound here -- Quickshell only keeps a PwNode's properties

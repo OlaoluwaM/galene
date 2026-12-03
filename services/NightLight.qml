@@ -20,7 +20,7 @@ Singleton {
     // QML categories default to Debug; requests and state changes stay at Info, single events at Debug.
     // Periods, temperatures, times, exit codes and unit names only: never command output or a location's value
     readonly property LoggingCategory log: LoggingCategory {
-        name: "silere.nightlight"
+        name: "galene.nightlight"
         defaultLogLevel: LoggingCategory.Info
     }
 
@@ -272,10 +272,10 @@ Singleton {
             if (!forSwitch) return
             // the tool can go missing while the lookup runs, and the location it found then has nowhere to go
             if (!root.available) {
-                console.debug(root.log, "silere-shell: timezone switched while sunsetr is missing; location write dropped")
+                console.debug(root.log, "galene: timezone switched while sunsetr is missing; location write dropped")
                 return
             }
-            console.info(root.log, "silere-shell: timezone switched; sunsetr gets the new zone's location")
+            console.info(root.log, "galene: timezone switched; sunsetr gets the new zone's location")
             root._configLat = Number(root._autoLat.toFixed(2))
             root._configLon = Number(root._autoLon.toFixed(2))
             root._queueSet({ latitude: root._autoLat.toFixed(2), longitude: root._autoLon.toFixed(2) })
@@ -295,7 +295,7 @@ Singleton {
     function toggle(): void {
         if (!available || _toggleProc.running) return
         const goingOn = !root.enabled
-        console.info(root.log, "silere-shell: toggle requested:", goingOn ? "on" : "off")
+        console.info(root.log, "galene: toggle requested:", goingOn ? "on" : "off")
         // a toggle from anywhere settles the one a waiting keybind asked for, so it must not toggle again;
         // a check already running read the unit before this toggle and speaks for no later request
         root._toggleQueued = false
@@ -322,7 +322,7 @@ Singleton {
             root._readConfig()
             return
         }
-        console.warn(root.log, "silere-shell: sunsetr is no longer available")
+        console.warn(root.log, "galene: sunsetr is no longer available")
         root._toggleQueued = false
         // a check still running read the unit for the dropped request, so it settles no later one
         _checkProc._forToggle = false
@@ -346,11 +346,11 @@ Singleton {
     // toggle follows the check, and "busy" or "unavailable" that nothing was asked
     function toggleFresh(): string {
         if (!root.available) {
-            console.info(root.log, "silere-shell: keybind toggle answered: unavailable")
+            console.info(root.log, "galene: keybind toggle answered: unavailable")
             return "unavailable"
         }
         if (_toggleProc.running || root._toggleQueued) {
-            console.info(root.log, "silere-shell: keybind toggle answered: busy")
+            console.info(root.log, "galene: keybind toggle answered: busy")
             return "busy"
         }
         if (root._watched) {
@@ -361,7 +361,7 @@ Singleton {
         // a check already running when the keybind came cannot see a change made after it
         // started, so it is followed by another instead of counting
         root._checkActive()
-        console.info(root.log, "silere-shell: keybind toggle answered: queued behind a fresh check")
+        console.info(root.log, "galene: keybind toggle answered: queued behind a fresh check")
         return "queued"
     }
 
@@ -419,7 +419,7 @@ Singleton {
         const rerun = root._recheckPending
         root._recheckPending = false
         if (timedOut) {
-            console.warn(root.log, "silere-shell: is-active check timed out")
+            console.warn(root.log, "galene: is-active check timed out")
             // a toggle error names what actually failed, so a slow check does not replace it
             if (root.lastError.length === 0 || root._checkError) {
                 root._checkError = true
@@ -433,7 +433,7 @@ Singleton {
                 root.lastError = ""
             }
             if (root.enabled !== (code === 0))
-                console.info(root.log, "silere-shell: is-active check changed the state to",
+                console.info(root.log, "galene: is-active check changed the state to",
                     code === 0 ? "on" : "off")
             root.enabled = (code === 0)
             // the check the keybind waited on has read the unit, so the toggle starts from what it found
@@ -456,7 +456,7 @@ Singleton {
         stderr: StdioCollector { id: _toggleErr }
         onExited: (code) => {
             if (!_toggleProc.completedSuccessfully(code)) {
-                console.warn(root.log, "silere-shell: unit command failed:",
+                console.warn(root.log, "galene: unit command failed:",
                     _toggleProc.command.slice(0, 3).join(" "), "exit", code, "timed out:", _toggleProc.timedOut)
                 root._checkError = false
                 root.lastError = SafeText.lastNonEmptyLine(
@@ -475,7 +475,7 @@ Singleton {
     Timer {
         interval: 60000; repeat: true
         running: root.available && root._pollWanted && !Idle.isIdle
-        onRunningChanged: console.debug(root.log, "silere-shell: drift poll", running ? "started" : "stopped")
+        onRunningChanged: console.debug(root.log, "galene: drift poll", running ? "started" : "stopped")
         onTriggered: root._checkActive()
     }
 
@@ -520,7 +520,7 @@ Singleton {
             root._applyState(ev)
             break
         case "period_changed":
-            console.info(root.log, "silere-shell: period changed from", String(ev.from_period ?? ""),
+            console.info(root.log, "galene: period changed from", String(ev.from_period ?? ""),
                 "to", String(ev.to_period ?? ""))
             break
         // a preset swaps the config `get` reads, so it is read again like an edit
@@ -538,12 +538,12 @@ Singleton {
         root._targetTemp = root._kelvin(ev.target_temp)
         root._nextPeriodAt = root._parseStamp(ev.next_period)
         if (!root._live) {
-            console.info(root.log, "silere-shell: status stream connected")
+            console.info(root.log, "galene: status stream connected")
             // the daemon writes its config on its first start, so one missing before may exist now
             if (!root._configKnown) root._readConfig()
         }
         root._live = true
-        console.debug(root.log, "silere-shell: state applied:", root._period, root._currentTemp + "K")
+        console.debug(root.log, "galene: state applied:", root._period, root._currentTemp + "K")
     }
 
     // command stays a constant for the reason Caffeine's watcher gives: gating it on what
@@ -565,12 +565,12 @@ Singleton {
         onRunningChanged: {
             if (!running) return
             root._live = false
-            console.debug(root.log, "silere-shell: status reader started, restart", _statusReader._restartCount)
+            console.debug(root.log, "galene: status reader started, restart", _statusReader._restartCount)
         }
         onExited: (code, status) => {
             const lost = root._live
-            if (lost) console.info(root.log, "silere-shell: status stream lost: exit", code)
-            else console.debug(root.log, "silere-shell: status reader exited before any state: exit", code)
+            if (lost) console.info(root.log, "galene: status stream lost: exit", code)
+            else console.debug(root.log, "galene: status reader exited before any state: exit", code)
             root._live = false
             // a stream that was up ends when the daemon does, so the unit may have stopped. One that
             // never connected says nothing about the unit and would check on every restart; a toggle
@@ -657,11 +657,11 @@ Singleton {
                 // read before a write landed; the read after the writes drain replaces it
                 root._readPending = true
             } else if (!_getProc.completedSuccessfully(code)) {
-                console.warn(root.log, "silere-shell: config read failed: exit", code,
+                console.warn(root.log, "galene: config read failed: exit", code,
                     "timed out:", _getProc.timedOut)
                 root._configKnown = false
             } else if (!root._acceptConfig(_getOut.text)) {
-                console.warn(root.log, "silere-shell: config read gave no transition mode")
+                console.warn(root.log, "galene: config read gave no transition mode")
                 root._configKnown = false
             }
             // a tick later, so the next run arms a timeout of its own: BoundedProcess arms it on the running edge
@@ -673,7 +673,7 @@ Singleton {
         // a lookup can finish after the tool went missing, and a field left queued would hold
         // every later read back
         if (!root.available) {
-            console.debug(root.log, "silere-shell: config write dropped, sunsetr is missing:", Object.keys(fields).join(" "))
+            console.debug(root.log, "galene: config write dropped, sunsetr is missing:", Object.keys(fields).join(" "))
             return
         }
         root._setQueue = Object.assign({}, root._setQueue, fields)
@@ -687,7 +687,7 @@ Singleton {
         const args = Object.keys(fields).map(k => k + "=" + fields[k])
         // a location is the one value here that says where the machine is, so the journal names its field only
         const shown = Object.keys(fields).map(k => k === "latitude" || k === "longitude" ? k : k + "=" + fields[k])
-        console.info(root.log, "silere-shell: config write:", shown.join(" "))
+        console.info(root.log, "galene: config write:", shown.join(" "))
         root._setGeneration++
         _setProc.exec(["sunsetr", "set"].concat(args))
     }
@@ -697,7 +697,7 @@ Singleton {
         timeoutMs: 5000
         onExited: (code) => {
             if (!_setProc.completedSuccessfully(code))
-                console.warn(root.log, "silere-shell: config write failed: exit", code,
+                console.warn(root.log, "galene: config write failed: exit", code,
                     "timed out:", _setProc.timedOut)
             // read back after every write: a failed one restores the real values, a good one confirms them
             root._readPending = true

@@ -13,7 +13,7 @@ shift
 
 _probe_require_qs
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-config-recovery.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-config-recovery.XXXXXX")"
 probe_pid=""
 cleanup() {
     _probe_stop "$probe_pid"
@@ -28,8 +28,8 @@ runtime="$probe_root/runtime"
 state_home="$probe_root/state-home"
 project="$probe_root/project"
 log="$probe_root/probe.log"
-settings_dir="$config_home/silere-shell"
-first_dir="$config_home/silere-shell.first"
+settings_dir="$config_home/galene"
+first_dir="$config_home/galene.first"
 payload_file="$settings_dir/settings.json"
 first_payload='{"payload":"first"}'
 second_payload='{"payload":"second"}'

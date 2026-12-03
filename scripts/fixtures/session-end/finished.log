@@ -7,8 +7,8 @@
 [1;34mTRACE [0m]: CApp::quit: using close for terminal
 [1;34mTRACE [0m]: CApp::quit: using SIGTERM for idle-inhibit-helper, pid 1001
 [1;34mTRACE [0m]: CApp::quit: using SIGTERM for wallpaper-daemon, pid 1002
-[1;34mTRACE [0m]: CApp::quit: using SIGTERM for silere-bar, pid 1003
-[1;34mTRACE [0m]: CApp::quit: using SIGTERM for silere-power, pid 1003
+[1;34mTRACE [0m]: CApp::quit: using SIGTERM for galene-bar, pid 1003
+[1;34mTRACE [0m]: CApp::quit: using SIGTERM for galene-power, pid 1003
 [1;34mTRACE [0m]: CApp::quit: using SIGTERM for .browser-wrappe, pid 1004
 [1;34mTRACE [0m]: CApp::quit: using SIGTERM for .terminal-wrap, pid 1005
 [1;34mTRACE [0m]: CApp::quit: using SIGTERM for editor, pid 1006

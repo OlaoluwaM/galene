@@ -15,7 +15,7 @@ PanelWindow {
     screen: targetScreen
     color: "transparent"
     exclusiveZone: -1
-    WlrLayershell.namespace: "silere-bar-hint"
+    WlrLayershell.namespace: "galene-bar-hint"
 
     readonly property bool _bottom: Metrics.barAtBottom
     readonly property real _edgeY: Metrics.popupClearanceOn(targetScreen, 4)

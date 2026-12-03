@@ -8,7 +8,7 @@ import "services"
 ShellRoot {
     id: root
 
-    readonly property string phase: String(Quickshell.env("SILERE_NOTIFICATION_DISK_PHASE") || "")
+    readonly property string phase: String(Quickshell.env("GALENE_NOTIFICATION_DISK_PHASE") || "")
     property int checks: 0
     property int failures: 0
     property bool started: false
@@ -19,7 +19,7 @@ ShellRoot {
 
     PersistentProperties {
         id: reloadProgress
-        reloadableId: "silereDiskReloadProbe"
+        reloadableId: "galeneDiskReloadProbe"
         property bool requested: false
     }
 

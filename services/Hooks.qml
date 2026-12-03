@@ -95,7 +95,7 @@ Singleton {
                 && !(event === "battery-critical" && root._criticalAllows())) {
             if (!root._throttled) {
                 root._throttled = true
-                console.warn("silere-shell: hooks exceeded "
+                console.warn("galene: hooks exceeded "
                     + root.maxRunsPerSecond + " runs/s; dropping until it settles")
             }
             return
@@ -121,10 +121,10 @@ Singleton {
         onRunningChanged: if (!running) Qt.callLater(root._drain)
         onExited: (code) => {
             if (code === 124 || code === 128 + 9)
-                console.warn("silere-shell: hook ran past "
+                console.warn("galene: hook ran past "
                     + root.maxRuntimeMs + "ms and was terminated: " + runner.hookPath)
         }
-        onTimeoutReached: console.warn("silere-shell: hook ran past "
+        onTimeoutReached: console.warn("galene: hook ran past "
             + runner.timeoutMs + "ms and was terminated: " + runner.hookPath)
     }
 
@@ -142,7 +142,7 @@ Singleton {
         const secs = Math.max(1, Math.round(root.maxRuntimeMs / 1000))
         const grace = Math.max(1, Math.round(root._containGraceMs / 1000))
         return ["timeout", "--kill-after=" + grace, String(secs),
-            "bash", "-c", root._groupWaitScript, "silere-hook"].concat(argv)
+            "bash", "-c", root._groupWaitScript, "galene-hook"].concat(argv)
     }
 
     function _containedArgv(argv): var {
@@ -205,7 +205,7 @@ Singleton {
             }
         }
         onTimeoutReached: console.warn(
-            "silere-shell: hook scan timed out; keeping the last known set")
+            "galene: hook scan timed out; keeping the last known set")
         onExited: code => {
             // A timed-out or failed scan may have stopped before checking every hook.
             if (!_scan.completedSuccessfully(code)) {

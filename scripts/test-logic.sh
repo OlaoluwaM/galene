@@ -14,10 +14,10 @@ PROBE_SOURCE="scripts/probe-logic.qml"
 
 _probe_require_qs
 
-log="$(mktemp "${TMPDIR:-/tmp}/silere-logic.XXXXXX.log")"
-cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-logic-cfg.XXXXXX")"
-runtime="$(mktemp -d "${TMPDIR:-/tmp}/silere-logic-runtime.XXXXXX")"
-probe_project="$(mktemp -d "${TMPDIR:-/tmp}/silere-logic-project.XXXXXX")"
+log="$(mktemp "${TMPDIR:-/tmp}/galene-logic.XXXXXX.log")"
+cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-logic-cfg.XXXXXX")"
+runtime="$(mktemp -d "${TMPDIR:-/tmp}/galene-logic-runtime.XXXXXX")"
+probe_project="$(mktemp -d "${TMPDIR:-/tmp}/galene-logic-project.XXXXXX")"
 chmod 0700 "$runtime"
 _probe_project "$ROOT" "$PROBE_SOURCE" "$probe_project"
 cp "$ROOT/scripts/fixtures/network/ip-monitor-link.txt" "$probe_project/"
@@ -30,8 +30,8 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-mkdir -p "$cfg/silere-shell"
-printf '{"__version":1}\n' > "$cfg/silere-shell/settings.json"
+mkdir -p "$cfg/galene"
+printf '{"__version":1}\n' > "$cfg/galene/settings.json"
 
 XDG_CONFIG_HOME="$cfg" XDG_STATE_HOME="$cfg" XDG_CACHE_HOME="$cfg/cache" XDG_RUNTIME_DIR="$runtime" \
     QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \

@@ -16,7 +16,7 @@ PanelWindow {
     color:          "transparent"
     exclusiveZone:  -1
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "silere-osd"
+    WlrLayershell.namespace: "galene-osd"
 
     implicitHeight: Math.max(150, Math.ceil((stack.implicitHeight + 24) / 64) * 64)
 

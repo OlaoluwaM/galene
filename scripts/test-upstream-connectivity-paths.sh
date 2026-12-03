@@ -12,7 +12,7 @@ fi
 shift
 _probe_require_qs
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-upstream-connectivity-paths.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-upstream-connectivity-paths.XXXXXX")"
 probe_pid=""
 cleanup() {
     _probe_stop "$probe_pid"
@@ -21,9 +21,9 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-mkdir -p "$probe_root/config/silere-shell" "$probe_root/runtime" "$probe_root/project"
+mkdir -p "$probe_root/config/galene" "$probe_root/runtime" "$probe_root/project"
 chmod 0700 "$probe_root/runtime"
-printf '{"__version":1}\n' > "$probe_root/config/silere-shell/settings.json"
+printf '{"__version":1}\n' > "$probe_root/config/galene/settings.json"
 cp -a "$ROOT/services" "$ROOT/modules" "$probe_root/project/"
 ln -s "$ROOT/config" "$probe_root/project/config"
 cp "$ROOT/scripts/probe-upstream-connectivity-paths.qml" "$probe_root/project/"

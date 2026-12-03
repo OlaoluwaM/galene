@@ -24,10 +24,10 @@ skip() {
 }
 fail() { printf 'fail %s\n' "$*" >&2; status=1; }
 # The Python checkers skip on a bare host, but the dev shell exports
-# SILERE_REQUIRE_QML_TOOLS to make a missing prerequisite fail, and a skip
+# GALENE_REQUIRE_QML_TOOLS to make a missing prerequisite fail, and a skip
 # there would let a shell without python3 pass lint unchecked.
 skip_or_fail_no_python() { # $1 = label, $2 = what is missing, $3 = the check
-  if ! command -v python3 >/dev/null 2>&1 && [ "${SILERE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
+  if ! command -v python3 >/dev/null 2>&1 && [ "${GALENE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
     fail "$1: $2; the $3 is required here"
   else
     skip "$1" "$2; $3 skipped"
@@ -50,7 +50,7 @@ section "tracked file listing"
 # returns nothing, and both of those pass over an empty list instead of failing.
 # That refusal fails rev-parse too, so a tree carrying no repository has to be told apart
 # from a repository git declines to open: only the first has nothing to read. A checkout
-# still on disk, and anything running under SILERE_REQUIRE_GIT_TESTS, is the second.
+# still on disk, and anything running under GALENE_REQUIRE_GIT_TESTS, is the second.
 tracked_err=""
 if ! command -v git >/dev/null 2>&1; then
   tracked_err="git is not installed"
@@ -63,7 +63,7 @@ else
 fi
 if [ -z "$tracked_err" ]; then
   ok "tracked" "git lists tracked files"
-elif [ -e .git ] || [ "${SILERE_REQUIRE_GIT_TESTS:-0}" = 1 ]; then
+elif [ -e .git ] || [ "${GALENE_REQUIRE_GIT_TESTS:-0}" = 1 ]; then
   fail "git cannot list tracked files, so index-backed checks would pass on an empty list: ${tracked_err%%$'\n'*}"
 else
   skip "tracked" "not a git checkout; index-backed checks have nothing to read"
@@ -116,8 +116,8 @@ else
 fi
 
 section "invisible characters in source"
-# Silere strips bidi controls out of every string another program hands it. The same
-# characters in Silere's own source are the Trojan Source problem: they reorder how a
+# Galene strips bidi controls out of every string another program hands it. The same
+# characters in Galene's own source are the Trojan Source problem: they reorder how a
 # line renders in a review without changing what the engine runs. The tree accepts
 # outside pull requests, so the source has to hold the rule it applies to everyone else.
 # in the C locale grep -P rejects \x{} above 0xff with exit 2, which read as a clean tree
@@ -219,7 +219,7 @@ imported_modules="$(
     shell.qml lock.qml modules config services \
     | awk '$1 == "import" { print $2 }' | sort -u
 )"
-required_modules="$(printf '%s\n' "${SILERE_REQUIRED_QML_MODULES[@]}" | sort -u)"
+required_modules="$(printf '%s\n' "${GALENE_REQUIRED_QML_MODULES[@]}" | sort -u)"
 unlisted_modules="$(comm -23 <(printf '%s\n' "$imported_modules") \
   <(printf '%s\n' "$required_modules"))"
 unused_modules="$(comm -13 <(printf '%s\n' "$imported_modules") \
@@ -262,7 +262,7 @@ if grep -q '^export LC_ALL=C$' scripts/check.sh; then
 else
   fail "scripts/check.sh must set LC_ALL=C"
 fi
-if grep -qF '_silere_xdg_home "${XDG_DATA_HOME:-}" .local/share' scripts/check.sh \
+if grep -qF '_galene_xdg_home "${XDG_DATA_HOME:-}" .local/share' scripts/check.sh \
     && ! grep -qF '${XDG_DATA_HOME:-$HOME' scripts/check.sh; then
   ok "scripts/check.sh" "XDG data path uses the shared absolute-path fallback"
 else
@@ -942,11 +942,11 @@ section "quickshell version floor"
 # The floor is a promise made in three places at once. scripts/lib/qml-modules.sh owns the
 # number and check.sh compares it against the installed runtime; this keeps the prose honest.
 if [ ! -f README.md ]; then
-  fail "README.md must state the Quickshell $SILERE_MIN_QUICKSHELL minimum"
-elif ! grep -qF "Quickshell $SILERE_MIN_QUICKSHELL or newer" README.md; then
-  fail "README.md must state \"Quickshell $SILERE_MIN_QUICKSHELL or newer\""
+  fail "README.md must state the Quickshell $GALENE_MIN_QUICKSHELL minimum"
+elif ! grep -qF "Quickshell $GALENE_MIN_QUICKSHELL or newer" README.md; then
+  fail "README.md must state \"Quickshell $GALENE_MIN_QUICKSHELL or newer\""
 else
-  ok "qs floor" "README states the $SILERE_MIN_QUICKSHELL minimum from qml-modules.sh"
+  ok "qs floor" "README states the $GALENE_MIN_QUICKSHELL minimum from qml-modules.sh"
 fi
 
 section "qmldir integrity"
@@ -1854,7 +1854,7 @@ else
 fi
 
 section "pointer-only interaction"
-# Silere is pointer-driven by decision: app-wide keyboard navigation was removed
+# Galene is pointer-driven by decision: app-wide keyboard navigation was removed
 # wholesale. Keep this invariant about that interaction model, not accessibility
 # metadata: Accessible.* may return as part of coherent screen-reader support without
 # reviving tab traversal or the old focus machinery.
@@ -1968,7 +1968,7 @@ else
 fi
 
 section "portability regressions"
-portability_log="$(mktemp "${TMPDIR:-/tmp}/silere-portability.XXXXXX.log")"
+portability_log="$(mktemp "${TMPDIR:-/tmp}/galene-portability.XXXXXX.log")"
 if { bash scripts/test-tooling.sh \
     && bash scripts/test-smoke-config.sh \
     && bash scripts/test-probe-stop.sh \

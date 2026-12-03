@@ -13,10 +13,10 @@ Column {
     readonly property string _paletteNote: !SystemTools.ready ? ""
         : !SystemTools.hasMatugen
             ? MatugenTheme.usingFallback
-                ? "Wallpaper theming needs matugen installed. These are Silere's bundled colors."
+                ? "Wallpaper theming needs matugen installed. These are Galene's bundled colors."
                 : "Matugen is not installed. The last palette stays loaded, but it cannot follow wallpaper changes."
             : MatugenTheme.usingFallback
-                ? "Matugen has not written a palette yet, so these are Silere's bundled colors. Set a wallpaper to generate one."
+                ? "Matugen has not written a palette yet, so these are Galene's bundled colors. Set a wallpaper to generate one."
                 : MatugenTheme.paletteStale
                     ? "The palette file could not be read, so these are the last colors that loaded. Check your matugen template."
                     : Theme.accentColorless

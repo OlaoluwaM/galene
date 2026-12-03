@@ -1,6 +1,6 @@
 {
   # Development-only flake. It exposes a shell with the tools needed to hack on
-  # silere-shell from any Nix-capable host (including non-NixOS ones): the
+  # Galene from any Nix-capable host (including non-NixOS ones): the
   # Quickshell runtime, the compositor CLI the scripts probe for, and the
   # optional tools the shell shells out to.
   #
@@ -9,7 +9,7 @@
   # and does its own packaging, because the build-time GeneratedDefaults.qml
   # substitution needs configuration knowledge only that consumer has. Keep it
   # that way — add no packages/overlays outputs here.
-  description = "Dev shell for hacking on silere-shell";
+  description = "Dev shell for hacking on Galene";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -68,10 +68,10 @@
             # process it starts. The check scripts run the Qt tools directly.
             QML2_IMPORT_PATH = qmlImportPath;
             FONTCONFIG_FILE = fontsConf;
-            SILERE_REQUIRE_QML_TOOLS = "1";
+            GALENE_REQUIRE_QML_TOOLS = "1";
 
             shellHook = ''
-              echo "silere-shell dev shell"
+              echo "Galene dev shell"
               echo "  run:    qs -p shell.qml   (needs a running Wayland compositor)"
               echo "  gates:  bash scripts/ci-lint.sh && bash scripts/check.sh   (strict validation)"
             '';

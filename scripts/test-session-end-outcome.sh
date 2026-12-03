@@ -9,7 +9,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Only for proving this test catches a parser change: point it at an edited copy of the
 # script outside the repository, never at a script that should run.
-SCRIPT="${SILERE_SESSION_END_PARSER_SOURCE:-$ROOT/scripts/hypr-session-end.sh}"
+SCRIPT="${GALENE_SESSION_END_PARSER_SOURCE:-$ROOT/scripts/hypr-session-end.sh}"
 FIXTURES="$ROOT/scripts/fixtures/session-end"
 
 fail() {
@@ -43,7 +43,7 @@ fi
 
 # The parser needs grep and tail; a PATH holding only those keeps any other command it
 # might name from resolving at all.
-bin="$(mktemp -d "${TMPDIR:-/tmp}/silere-session-end-outcome.XXXXXX")"
+bin="$(mktemp -d "${TMPDIR:-/tmp}/galene-session-end-outcome.XXXXXX")"
 trap 'rm -rf "$bin"' EXIT
 for tool in grep tail; do
     ln -s "$(command -v "$tool")" "$bin/$tool"

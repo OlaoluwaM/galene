@@ -17,7 +17,7 @@ OverlayPopupWindow {
 
     screen: targetScreen
     popupState: WallpapersPopupState
-    layerNamespace: "silere-wallpapers"
+    layerNamespace: "galene-wallpapers"
     popupCard: card
 
     function handleEscape(): void {

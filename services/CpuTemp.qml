@@ -184,7 +184,7 @@ Singleton {
         id: _detectProc
         property int _generation: -1
         timeoutMs: 10000
-        environment: ({ "LC_ALL": "C", "SILERE_SKIP_SENSORS": root._badSensorPaths })
+        environment: ({ "LC_ALL": "C", "GALENE_SKIP_SENSORS": root._badSensorPaths })
         command: ["bash", "-c",
             "detect_sensor() { " +
             "  local best=\"\" best_score=0 name n dir f lf lbl score type tf; " +
@@ -194,7 +194,7 @@ Singleton {
             "    dir=${name%/name}; " +
             "    for f in \"$dir\"/temp*_input; do " +
             "      [ -r \"$f\" ] || continue; " +
-            "      case \"$SILERE_SKIP_SENSORS\" in *\":$f:\"*) continue ;; esac; " +
+            "      case \"$GALENE_SKIP_SENSORS\" in *\":$f:\"*) continue ;; esac; " +
             "      lf=\"${f%_input}_label\"; lbl=\"\"; " +
             "      [ -r \"$lf\" ] && lbl=$(cat \"$lf\" 2>/dev/null); " +
             "      score=0; key=\"${n,,}:${lbl,,}\"; " +
@@ -213,7 +213,7 @@ Singleton {
             "  done; " +
             "  for tf in /sys/class/thermal/thermal_zone*/temp; do " +
             "    [ -r \"$tf\" ] || continue; " +
-            "    case \"$SILERE_SKIP_SENSORS\" in *\":$tf:\"*) continue ;; esac; " +
+            "    case \"$GALENE_SKIP_SENSORS\" in *\":$tf:\"*) continue ;; esac; " +
             "    type=\"\"; [ -r \"${tf%/temp}/type\" ] && type=$(cat \"${tf%/temp}/type\" 2>/dev/null); " +
             "    case \"${type,,}\" in " +
             "      x86_pkg_temp|cpu_thermal|cpu-thermal|soc_thermal|bcm2835_thermal) score=50 ;; " +

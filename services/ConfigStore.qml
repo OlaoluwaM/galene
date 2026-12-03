@@ -7,7 +7,7 @@ Singleton {
     id: root
 
     readonly property string directory: XdgPaths.configHome.length > 0
-        ? XdgPaths.configHome + "/silere-shell" : ""
+        ? XdgPaths.configHome + "/galene" : ""
     readonly property string settingsPath: directory.length > 0
         ? directory + "/settings.json" : ""
     readonly property string calendarMarksPath: directory.length > 0
@@ -18,7 +18,7 @@ Singleton {
     // lock.qml runs beside the shell on this same tree and config directory; it reads the
     // settings but must never be the process that writes, backs up, or re-permissions them.
     // Read once here so every writer below and in PersistedFile asks the same question
-    readonly property bool readOnly: Quickshell.env("SILERE_SETTINGS_READ_ONLY") === "1"
+    readonly property bool readOnly: Quickshell.env("GALENE_SETTINGS_READ_ONLY") === "1"
 
     property bool ready: false
     property string _error: ""
@@ -117,14 +117,14 @@ Singleton {
             root._directoryFailures++
             if (root._directoryFailures < root.maxDirectoryAttempts)
                 _mkdirRetry.restart()
-            console.warn("silere-shell: failed to create config directory:",
+            console.warn("galene: failed to create config directory:",
                 root.directory)
         }
     }
 
     Component.onCompleted: {
         if (root.readOnly)
-            console.info("silere-shell: settings are read-only; nothing under", root.directory, "will be written")
+            console.info("galene: settings are read-only; nothing under", root.directory, "will be written")
         root.ensureDirectory()
     }
 }

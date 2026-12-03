@@ -12,7 +12,7 @@ fi
 shift
 _probe_require_qs
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-notification-reload.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-notification-reload.XXXXXX")"
 probe_pid=""
 cleanup() {
     _probe_stop "$probe_pid"
@@ -21,17 +21,17 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-mkdir -p "$probe_root/config-home/silere-shell" "$probe_root/runtime" "$probe_root/project"
+mkdir -p "$probe_root/config-home/galene" "$probe_root/runtime" "$probe_root/project"
 chmod 0700 "$probe_root/runtime"
 _probe_project "$ROOT" scripts/probe-notification-reload.qml "$probe_root/project"
 
 for retention in true false; do
     printf '{"__version":1,"notifHistoryLimit":100,"notifHistoryPersistent":%s}\n' \
-        "$retention" > "$probe_root/config-home/silere-shell/settings.json"
+        "$retention" > "$probe_root/config-home/galene/settings.json"
     log="$probe_root/$retention.log"
     XDG_CONFIG_HOME="$probe_root/config-home" XDG_STATE_HOME="$probe_root/config-home" XDG_CACHE_HOME="$probe_root/config-home/cache" \
         XDG_RUNTIME_DIR="$probe_root/runtime" QT_FORCE_STDERR_LOGGING=1 \
-        QT_LOGGING_RULES="silere.notifications.debug=true" \
+        QT_LOGGING_RULES="galene.notifications.debug=true" \
         QT_QPA_PLATFORM=offscreen QT_NO_XDG_DESKTOP_PORTAL=1 \
         setsid qs -p "$probe_root/project/probe-notification-reload.qml" --no-color >"$log" 2>&1 &
     probe_pid=$!

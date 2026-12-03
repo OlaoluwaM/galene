@@ -14,7 +14,7 @@ OverlayPopupWindow {
 
     screen: targetScreen
     popupState: KeybindsPopupState
-    layerNamespace: "silere-keybinds"
+    layerNamespace: "galene-keybinds"
     popupCard: card
 
     // the base's application-wide Escape shortcut takes the key before the field's Keys

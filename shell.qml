@@ -1,5 +1,5 @@
 //@ pragma UseQApplication
-// Regular Qt Quick animations fall back to a ~16 ms GUI timer while Silere's
+// Regular Qt Quick animations fall back to a ~16 ms GUI timer while Galene's
 // bar and a popup are both visible. The elapsed-time driver avoids that
 // multi-window fallback; DefaultEnv still lets a user or driver override it.
 //@ pragma DefaultEnv QSG_USE_SIMPLE_ANIMATION_DRIVER = 1
@@ -26,7 +26,7 @@ ShellRoot {
     id: root
 
     // check.sh's smoke shells share the live display; a mapped bar would reserve its exclusive zone on the user's screen
-    readonly property bool unmappedBars: Quickshell.env("SILERE_UNMAPPED_BARS") === "1"
+    readonly property bool unmappedBars: Quickshell.env("GALENE_UNMAPPED_BARS") === "1"
     readonly property ShellScreen activeOverlayScreen: Monitors.overlayScreen
     // bar-anchored popups open with no trigger screen over IPC, and the overlay screen
     // is whichever one has focus — including one the user turned the bar off on

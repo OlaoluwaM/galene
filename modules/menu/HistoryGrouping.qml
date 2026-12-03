@@ -36,7 +36,7 @@ QtObject {
         if (!root._runs.hearing && !root._runs.warned) {
             root._runs.warned = true
             if (root.log) console.warn(root.log,
-                "silere-shell: grouping has no row listener; every read rebuilds its table")
+                "galene: grouping has no row listener; every read rebuilds its table")
         }
     }
 

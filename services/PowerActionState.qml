@@ -89,8 +89,8 @@ PopupState {
 
     function run(command, failTitle: string, inService): void {
         // a test copy must never lock, suspend or end the real session
-        if (Quickshell.env("SILERE_SANDBOX") === "1") {
-            console.info("silere-shell: sandboxed power action skipped:", command.join(" "))
+        if (Quickshell.env("GALENE_SANDBOX") === "1") {
+            console.info("galene: sandboxed power action skipped:", command.join(" "))
             return
         }
         SystemTools.runOrNotify(command, failTitle, inService === true)

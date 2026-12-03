@@ -16,7 +16,7 @@ Singleton {
     // QML categories default to Debug, which would print PAM's prompt text into the
     // journal; lifecycle lines stay at Info and the conversation itself only at Debug
     readonly property LoggingCategory log: LoggingCategory {
-        name: "silere.lock"
+        name: "galene.lock"
         defaultLogLevel: LoggingCategory.Info
     }
 
@@ -89,7 +89,7 @@ Singleton {
             const why = FontScan.scanned ? "it is not installed"
                 : FontScan.lastError.length > 0 ? "the font scan failed (" + FontScan.lastError + ")"
                 : "the font scan did not answer within a second"
-            console.warn(root.log, "silere-shell: lock font \"" + wanted + "\" unavailable, using "
+            console.warn(root.log, "galene: lock font \"" + wanted + "\" unavailable, using "
                 + root.defaultFamily + ":", why)
             root.fontFamily = root.defaultFamily
         }
@@ -185,7 +185,7 @@ Singleton {
                     const main = keyboards.find(k => k.main) ?? keyboards[0]
                     root.capsLock = !!(main && main.capsLock)
                 } catch (e) {
-                    console.debug(root.log, "silere-shell: unreadable keyboard state:", e)
+                    console.debug(root.log, "galene: unreadable keyboard state:", e)
                 }
             }
             if (again) root.refreshCapsLock()
@@ -215,7 +215,7 @@ Singleton {
     function cancel(): void {
         if (root.unlocking) return
         if (_pam.active) {
-            console.info(root.log, "silere-shell: authentication cancelled")
+            console.info(root.log, "galene: authentication cancelled")
             root._abort()
         }
         // a half-typed answer to a module's prompt would otherwise go in as the next password
@@ -237,7 +237,7 @@ Singleton {
         interval: 60000
         running: root.checking
         onTriggered: {
-            console.warn(root.log, "silere-shell: authentication gave no answer for a minute; cancelled")
+            console.warn(root.log, "galene: authentication gave no answer for a minute; cancelled")
             root._abort()
             root._show("Authentication timed out", true)
         }
@@ -258,14 +258,14 @@ Singleton {
         root._pending = secret
         root._note = ""
         root._startedAt = Date.now()
-        console.info(root.log, "silere-shell: authentication started")
+        console.info(root.log, "galene: authentication started")
         root._starting = true
         const started = _pam.start()
         const reported = !root._starting
         root._starting = false
         if (!started) root._pending = ""
         if (!started && !reported) {
-            console.warn(root.log, "silere-shell: authentication could not start")
+            console.warn(root.log, "galene: authentication could not start")
             root._show("Authentication is unavailable", true)
         }
     }
@@ -278,10 +278,10 @@ Singleton {
     PamContext {
         id: _pam
         // a dedicated service, so the lock's PAM stack is the deployment's choice alone
-        config: "silere-lock"
+        config: "galene-lock"
 
         onPamMessage: {
-            console.debug(root.log, "silere-shell: pam message:", _pam.message,
+            console.debug(root.log, "galene: pam message:", _pam.message,
                 "(error:", _pam.messageIsError + ", wants a response:", _pam.responseRequired + ")")
             if (_pam.responseRequired) {
                 const secret = root._pending
@@ -303,7 +303,7 @@ Singleton {
             }
         }
 
-        onError: error => console.warn(root.log, "silere-shell: authentication could not run:",
+        onError: error => console.warn(root.log, "galene: authentication could not run:",
             PamError.toString(error))
 
         onCompleted: result => {
@@ -312,8 +312,8 @@ Singleton {
             root._awaitingUser = false
             const note = root._note
             root._note = ""
-            console.info(root.log, "silere-shell: authentication finished:", PamResult.toString(result))
-            console.debug(root.log, "silere-shell: the check took", Date.now() - root._startedAt, "ms")
+            console.info(root.log, "galene: authentication finished:", PamResult.toString(result))
+            console.debug(root.log, "galene: the check took", Date.now() - root._startedAt, "ms")
             if (result === PamResult.Success) {
                 root.failures = 0
                 root._show("", false)

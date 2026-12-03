@@ -12,7 +12,7 @@ fi
 shift
 _probe_require_qs
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-notification-disk.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-notification-disk.XXXXXX")"
 probe_pid=""
 cleanup() {
     _probe_stop "$probe_pid"
@@ -21,7 +21,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-mkdir -p "$probe_root/config-home/silere-shell" "$probe_root/runtime" "$probe_root/project"
+mkdir -p "$probe_root/config-home/galene" "$probe_root/runtime" "$probe_root/project"
 chmod 0700 "$probe_root/runtime"
 cp "$ROOT/scripts/probe-notification-disk.qml" "$probe_root/project/"
 cp -a "$ROOT/services" "$probe_root/project/"
@@ -38,19 +38,19 @@ source = path.read_text()
 needle = '            root._diskReadable = true\n'
 assert source.count(needle) == 1, 'notification load seam changed'
 source = source.replace(needle, needle +
-    '            if (String(Quickshell.env("SILERE_NOTIFICATION_DISK_PHASE")).startsWith("delayed-")) return\n')
+    '            if (String(Quickshell.env("GALENE_NOTIFICATION_DISK_PHASE")).startsWith("delayed-")) return\n')
 path.write_text(source)
 PY
 
 settings() {
     printf '{"__version":1,"notifHistoryLimit":%s,"notifHistoryPersistent":%s}\n' "$1" "$2" \
-        > "$probe_root/config-home/silere-shell/settings.json"
+        > "$probe_root/config-home/galene/settings.json"
 }
 
 run_phase() {
     local phase="$1"
     local log="$probe_root/$phase.log"
-    SILERE_NOTIFICATION_DISK_PHASE="$phase" \
+    GALENE_NOTIFICATION_DISK_PHASE="$phase" \
         XDG_CONFIG_HOME="$probe_root/config-home" XDG_STATE_HOME="$probe_root/state-home" XDG_CACHE_HOME="$probe_root/config-home/cache" \
         XDG_RUNTIME_DIR="$probe_root/runtime" QT_FORCE_STDERR_LOGGING=1 \
         QT_QPA_PLATFORM=offscreen QT_NO_XDG_DESKTOP_PORTAL=1 \
@@ -71,7 +71,7 @@ run_phase() {
 settings 100 true
 run_phase seed
 
-history="$probe_root/config-home/silere-shell/notifications.json"
+history="$probe_root/config-home/galene/notifications.json"
 [[ -f "$history" ]] || { echo "FAIL: seed did not create notifications.json" >&2; exit 1; }
 [[ "$(stat -c %a "$history")" == "600" ]] \
     || { echo "FAIL: notifications.json permissions are not 600" >&2; exit 1; }
@@ -196,7 +196,7 @@ run_phase absent-history
 grep -q '"summary":"written back"' "$history" \
     || { echo "FAIL: a history-less notifications.json was not written back" >&2; exit 1; }
 
-calendar="$probe_root/config-home/silere-shell/calendar-marks.json"
+calendar="$probe_root/config-home/galene/calendar-marks.json"
 printf '{"__version":2,"marks":["2026-1-1"]}' > "$calendar"
 cp "$calendar" "$calendar.expected"
 run_phase calendar

@@ -28,9 +28,9 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-log="$(mktemp "${TMPDIR:-/tmp}/silere-fullscreen-state.XXXXXX.log")"
-project="$(mktemp -d "${TMPDIR:-/tmp}/silere-fullscreen-state-project.XXXXXX")"
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-fullscreen-state.XXXXXX")"
+log="$(mktemp "${TMPDIR:-/tmp}/galene-fullscreen-state.XXXXXX.log")"
+project="$(mktemp -d "${TMPDIR:-/tmp}/galene-fullscreen-state-project.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-fullscreen-state.XXXXXX")"
 mkdir -p "$project/services"
 cp scripts/probe-fullscreen-state.qml "$project/"
 cp services/FullscreenState.qml "$project/services/"
@@ -39,7 +39,7 @@ cp scripts/fixtures/fullscreen/Compositor.qml scripts/fixtures/fullscreen/ShellS
 printf '%s\n' 'singleton FullscreenState 1.0 FullscreenState.qml' >> "$project/services/qmldir"
 # the fixtures stand in for every singleton the probe reads; a private config and runtime
 # keep a later real one off the user's own directories
-mkdir -p "$probe_root/config/silere-shell" "$probe_root/runtime"
+mkdir -p "$probe_root/config/galene" "$probe_root/runtime"
 chmod 0700 "$probe_root/runtime"
 
 XDG_CONFIG_HOME="$probe_root/config" XDG_STATE_HOME="$probe_root/config" \

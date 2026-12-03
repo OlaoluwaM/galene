@@ -14,10 +14,10 @@ PROBE_SOURCE="scripts/probe-upstream-services.qml"
 
 _probe_require_qs
 
-log="$(mktemp "${TMPDIR:-/tmp}/silere-upstream-services.XXXXXX.log")"
-cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-upstream-services-cfg.XXXXXX")"
-runtime="$(mktemp -d "${TMPDIR:-/tmp}/silere-upstream-services-runtime.XXXXXX")"
-project="$(mktemp -d "${TMPDIR:-/tmp}/silere-upstream-services-project.XXXXXX")"
+log="$(mktemp "${TMPDIR:-/tmp}/galene-upstream-services.XXXXXX.log")"
+cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-upstream-services-cfg.XXXXXX")"
+runtime="$(mktemp -d "${TMPDIR:-/tmp}/galene-upstream-services-runtime.XXXXXX")"
+project="$(mktemp -d "${TMPDIR:-/tmp}/galene-upstream-services-project.XXXXXX")"
 chmod 0700 "$runtime"
 _probe_project "$ROOT" "$PROBE_SOURCE" "$project"
 probe_pid=""
@@ -29,8 +29,8 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-mkdir -p "$cfg/silere-shell"
-printf '{"__version":1}\n' > "$cfg/silere-shell/settings.json"
+mkdir -p "$cfg/galene"
+printf '{"__version":1}\n' > "$cfg/galene/settings.json"
 
 XDG_CONFIG_HOME="$cfg" XDG_STATE_HOME="$cfg" XDG_CACHE_HOME="$cfg/cache" XDG_RUNTIME_DIR="$runtime" \
     QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \

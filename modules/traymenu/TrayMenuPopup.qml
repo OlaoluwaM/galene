@@ -29,9 +29,9 @@ PanelWindow {
         try {
             if (typeof entry.triggered === "function") entry.triggered()
             else if (typeof entry.sendTriggered === "function") entry.sendTriggered()
-            else console.warn("silere-shell: tray menu entry has no triggered signal")
+            else console.warn("galene: tray menu entry has no triggered signal")
         } catch (error) {
-            console.warn("silere-shell: tray menu signal failed:", String(error))
+            console.warn("galene: tray menu signal failed:", String(error))
         }
     }
     function _setActiveMenu(handle): void {
@@ -102,7 +102,7 @@ PanelWindow {
     screen:        targetScreen
     color:         "transparent"
     exclusiveZone: -1
-    WlrLayershell.namespace: "silere-traymenu"
+    WlrLayershell.namespace: "galene-traymenu"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: TrayMenuState.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 

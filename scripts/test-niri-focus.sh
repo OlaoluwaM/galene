@@ -12,7 +12,7 @@ fi
 shift
 _probe_require_qs
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-niri-focus.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-niri-focus.XXXXXX")"
 probe_pid=""
 cleanup() {
     _probe_stop "$probe_pid"
@@ -31,7 +31,7 @@ log="$probe_root/probe.log"
 PATH="$probe_root/bin:$PATH" NIRI_SOCKET="$probe_root/runtime/mock-niri.sock" \
     HYPRLAND_INSTANCE_SIGNATURE="" XDG_CONFIG_HOME="$probe_root/config" \
     XDG_STATE_HOME="$probe_root/config" XDG_CACHE_HOME="$probe_root/config/cache" XDG_RUNTIME_DIR="$probe_root/runtime" \
-    SILERE_NIRI_FOCUS_PROBE=1 SILERE_NIRI_FOCUS_LOG="$probe_root/dispatch.log" \
+    GALENE_NIRI_FOCUS_PROBE=1 GALENE_NIRI_FOCUS_LOG="$probe_root/dispatch.log" \
     QT_QPA_PLATFORM=offscreen QT_NO_XDG_DESKTOP_PORTAL=1 QT_FORCE_STDERR_LOGGING=1 \
     setsid qs -p "$probe_root/project/probe-logic.qml" --no-color >"$log" 2>&1 &
 probe_pid=$!

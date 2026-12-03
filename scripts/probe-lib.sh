@@ -6,16 +6,16 @@
 # probe log has to be scanned as well as its sentinel checked. One copy because
 # test-logic's had already lost "is not a type".
 # shellcheck disable=SC2034
-SILERE_PROBE_ERRORS='Unable to assign .*|Cannot assign .*|is not a type|ReferenceError: [^,]*|TypeError: [^,]*|Binding loop detected[^,]*'
+GALENE_PROBE_ERRORS='Unable to assign .*|Cannot assign .*|is not a type|ReferenceError: [^,]*|TypeError: [^,]*|Binding loop detected[^,]*'
 
 # a probe shell reads the real battery and CPU sensors; see SystemAlerts._sandboxed
-export SILERE_SANDBOX=1
+export GALENE_SANDBOX=1
 # probes load fresh temp copies, whose compiled units would pile up in ~/.cache/quickshell/qmlcache forever
 export QML_DISABLE_DISK_CACHE=1
 
 _probe_require_qs() {
     if ! command -v qs >/dev/null 2>&1; then
-        if [ "${SILERE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
+        if [ "${GALENE_REQUIRE_QML_TOOLS:-0}" = "1" ]; then
             echo "FAIL: quickshell (qs) not installed" >&2
             exit 1
         fi
@@ -57,12 +57,12 @@ _probe_standalone() { # $1 = directory
 # mounts a real service then talks to the machine's NetworkManager, UPower or BlueZ: the
 # divider probe's Wi-Fi list started a scan and held the machine's own networks. So the
 # runner and its probe also get a system bus address nothing listens on. A runner that
-# needs the real one sets SILERE_PROBE_SYSTEM_BUS=1 before calling this, and says why.
+# needs the real one sets GALENE_PROBE_SYSTEM_BUS=1 before calling this, and says why.
 _probe_private_bus() { # $1 = runner, $@ = its arguments; never returns
     local runner="$1" bus status=0 forwarded=0
     shift
-    if [ "${SILERE_PROBE_SYSTEM_BUS:-0}" != "1" ]; then
-        export DBUS_SYSTEM_BUS_ADDRESS="unix:path=/nonexistent/silere-probe-system-bus"
+    if [ "${GALENE_PROBE_SYSTEM_BUS:-0}" != "1" ]; then
+        export DBUS_SYSTEM_BUS_ADDRESS="unix:path=/nonexistent/galene-probe-system-bus"
     fi
     setsid dbus-run-session -- bash "$runner" --private-bus "$@" &
     bus=$!
@@ -97,18 +97,18 @@ _probe_wait() { # $1 = log, $2 = pid, $3 = sentinel, $4 = ticks, $5 = seconds pe
 # a reload destroys the old generation in one pass right after printing "Configuration
 # Loaded", and a probe that has printed its result is torn down at exit. A stopped
 # generation runs no JavaScript, so the next console line (the qml category, or one of the
-# shell's silere.* categories) comes from a live one and ends the window; a probe's own
+# shell's galene.* categories) comes from a live one and ends the window; a probe's own
 # result and DONE markers do not. Only "Unable to assign [undefined]" inside those windows
 # is let through: the reloaded generation's load and its later checks still count.
 _probe_errors() { # $1 = log
     awk '/Reloading configuration/ { reloading = 1; teardown = 0 }
          /Configuration Loaded/ { if (reloading) teardown = 1; reloading = 0 }
-         /^ *[A-Z]+ (qml|silere\.[A-Za-z.]+): / {
+         /^ *[A-Z]+ (qml|galene\.[A-Za-z.]+): / {
              if (/PROBE-[A-Z0-9-]+ (passed|failed)/) teardown = 1
              else if (!/PROBE-[A-Z0-9-]*DONE/) teardown = 0
          }
          !(teardown && /Unable to assign \[undefined\]/)' "$1" \
-        | grep -oE "$SILERE_PROBE_ERRORS" | sort -u | head -10 || true
+        | grep -oE "$GALENE_PROBE_ERRORS" | sort -u | head -10 || true
 }
 
 # check.sh runs under LC_ALL=C, and since Quickshell 0.3.2 (upstream fd11689) `qs ipc` starts

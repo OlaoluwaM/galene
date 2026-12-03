@@ -62,7 +62,7 @@ Process {
             const pid = root.processId
             if (pid > 0)
                 Quickshell.execDetached(["bash", "-c", root._terminateTreeScript,
-                    "silere-timeout", String(pid), "2"])
+                    "galene-timeout", String(pid), "2"])
             else
                 root.running = false
             root.timeoutReached()
@@ -77,7 +77,7 @@ Process {
             const pid = root.processId
             if (root.running && pid > 0)
                 Quickshell.execDetached(["bash", "-c", root._terminateTreeScript,
-                    "silere-timeout-backstop", String(pid), "0"])
+                    "galene-timeout-backstop", String(pid), "0"])
         }
     }
 }

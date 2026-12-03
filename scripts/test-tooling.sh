@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/silere-portability-test.XXXXXX")"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/galene-portability-test.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
 fail() {
@@ -30,19 +30,19 @@ test_xdg_paths() (
     local home="$TMP/xdg-home" actual
     mkdir -p "$home"
 
-    actual="$(HOME="$home" bash -c 'source "$1"; _silere_xdg_home relative/config .config' \
+    actual="$(HOME="$home" bash -c 'source "$1"; _galene_xdg_home relative/config .config' \
         _ "$ROOT/scripts/lib/xdg.sh")"
     assert_eq "$home/.config" "$actual" "relative XDG config fallback"
 
-    actual="$(HOME="$home" bash -c 'source "$1"; _silere_xdg_home /absolute/config .config' \
+    actual="$(HOME="$home" bash -c 'source "$1"; _galene_xdg_home /absolute/config .config' \
         _ "$ROOT/scripts/lib/xdg.sh")"
     assert_eq "/absolute/config" "$actual" "absolute XDG config"
 
-    actual="$(HOME="$home" bash -c 'source "$1"; _silere_xdg_home relative/data .local/share' \
+    actual="$(HOME="$home" bash -c 'source "$1"; _galene_xdg_home relative/data .local/share' \
         _ "$ROOT/scripts/lib/xdg.sh")"
     assert_eq "$home/.local/share" "$actual" "relative XDG data fallback"
 
-    if HOME=relative bash -c 'source "$1"; _silere_xdg_home "" .config' \
+    if HOME=relative bash -c 'source "$1"; _galene_xdg_home "" .config' \
             _ "$ROOT/scripts/lib/xdg.sh" >/dev/null 2>&1; then
         fail "a relative HOME produced an XDG path"
     fi
@@ -50,8 +50,8 @@ test_xdg_paths() (
 
 test_qml_module_lookup() (
     local imports="$TMP/qml-imports"
-    mkdir -p "$imports/Silere/TestModule"
-    printf 'module Silere.TestModule\n' > "$imports/Silere/TestModule/qmldir"
+    mkdir -p "$imports/Galene/TestModule"
+    printf 'module Galene.TestModule\n' > "$imports/Galene/TestModule/qmldir"
 
     # Import roots are resolved once at source time (not per call), so the
     # fake root must be in place before the QML-modules lib is sourced.
@@ -59,9 +59,9 @@ test_qml_module_lookup() (
     export QML_IMPORT_PATH=""
     source "$ROOT/scripts/lib/qml-modules.sh"
 
-    _qml_module_available Silere.TestModule \
+    _qml_module_available Galene.TestModule \
         || fail "QML module in temporary import root was not found"
-    if _qml_module_available Silere.AbsentModule; then
+    if _qml_module_available Galene.AbsentModule; then
         fail "absent QML module was reported as available"
     fi
 )
@@ -75,7 +75,7 @@ test_quickshell_version_after_qt_warning() (
     chmod +x "$stub/qs"
     PATH="$stub:$PATH"
     source "$ROOT/scripts/lib/qml-modules.sh"
-    assert_eq 0.3.1 "$(_silere_quickshell_version)" "the Quickshell version is read past Qt's locale warning"
+    assert_eq 0.3.1 "$(_galene_quickshell_version)" "the Quickshell version is read past Qt's locale warning"
 )
 
 test_headless_qml_import_roots() (
@@ -88,11 +88,11 @@ test_headless_qml_import_roots() (
     printf '%s\n' \
         '#!/bin/sh' \
         'if [ "${1:-}" = --version ]; then echo "fixture 6.0.0"; exit 0; fi' \
-        'if [ "${1:-}" = --help ]; then printf "%s\n" "$SILERE_QMLLINT_HELP"; exit 0; fi' \
+        'if [ "${1:-}" = --help ]; then printf "%s\n" "$GALENE_QMLLINT_HELP"; exit 0; fi' \
         'found=0' \
         'previous=' \
         'for argument do' \
-        '    if [ "$previous" = -I ] && [ "$argument" = "$SILERE_EXPECTED_IMPORT_ROOT" ]; then found=1; fi' \
+        '    if [ "$previous" = -I ] && [ "$argument" = "$GALENE_EXPECTED_IMPORT_ROOT" ]; then found=1; fi' \
         '    previous=$argument' \
         'done' \
         '[ "$found" = 1 ] || { echo "missing secondary QML import root" >&2; exit 2; }' \
@@ -101,8 +101,8 @@ test_headless_qml_import_roots() (
     chmod +x "$stubs/qmlcachegen" "$stubs/qmllint"
 
     if ! PATH="$stubs:$PATH" QML2_IMPORT_PATH="$first:$second" QML_IMPORT_PATH="" \
-            SILERE_EXPECTED_IMPORT_ROOT="$second" SILERE_REQUIRE_QML_TOOLS=1 \
-            SILERE_QMLLINT_HELP="$lint_help" \
+            GALENE_EXPECTED_IMPORT_ROOT="$second" GALENE_REQUIRE_QML_TOOLS=1 \
+            GALENE_QMLLINT_HELP="$lint_help" \
             bash "$ROOT/scripts/test-qml-headless.sh" >/dev/null; then
         fail "headless QML tools did not receive every configured import root"
     fi
@@ -136,7 +136,7 @@ EOF
     monitor+='[ "${1:-}" != Z ] && [ "${3:-}" = "$group" ] '
     monitor+='&& [ "$pid" != "$self" ] && [ "$pid" != "$outer" ] '
     monitor+='&& { alive=true; break; }; done; $alive || exit "$code"; sleep 0.1; done'
-    timeout --kill-after=1 1 bash -c "$monitor" silere-hook "$hook" >/dev/null 2>&1 &
+    timeout --kill-after=1 1 bash -c "$monitor" galene-hook "$hook" >/dev/null 2>&1 &
     local wrapper=$!
     local waited=0
     while [ ! -s "$dir/child.pid" ] && [ "$waited" -lt 50 ]; do
@@ -155,11 +155,11 @@ EOF
 )
 
 test_internal_type_boundaries() (
-    # the dev shell sets SILERE_REQUIRE_QML_TOOLS so a missing prerequisite fails there
+    # the dev shell sets GALENE_REQUIRE_QML_TOOLS so a missing prerequisite fails there
     # instead of letting this pass unchecked, as ci-lint does for its own python sections
     if ! command -v python3 >/dev/null 2>&1; then
-        [ "${SILERE_REQUIRE_QML_TOOLS:-0}" != "1" ] \
-            || fail "internal type lint: python3 is missing and SILERE_REQUIRE_QML_TOOLS=1 requires it"
+        [ "${GALENE_REQUIRE_QML_TOOLS:-0}" != "1" ] \
+            || fail "internal type lint: python3 is missing and GALENE_REQUIRE_QML_TOOLS=1 requires it"
         return 0
     fi
     local fixture="$TMP/internal-types"

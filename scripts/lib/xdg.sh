@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Shared by check.sh and the tooling tests: one XDG path rule
 
-_silere_xdg_home() {
+_galene_xdg_home() {
     local configured="${1:-}" fallback="$2"
     case "$configured" in
         /*) printf '%s\n' "$configured" ;;

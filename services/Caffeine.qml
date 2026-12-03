@@ -31,7 +31,7 @@ Singleton {
     // QML categories default to Debug; requests and state changes stay at Info, the rest at Debug.
     // Unit names and exit codes only: never an inhibitor's WHO or any command output
     readonly property LoggingCategory log: LoggingCategory {
-        name: "silere.caffeine"
+        name: "galene.caffeine"
         defaultLogLevel: LoggingCategory.Info
     }
 
@@ -56,7 +56,7 @@ Singleton {
     function toggle(): void {
         if (!available || _toggleProc.running) return
         const goingOn = !root.manualActive
-        console.info(root.log, "silere-shell: toggle requested:",
+        console.info(root.log, "galene: toggle requested:",
             goingOn ? "on, minutes " + ShellSettings.caffeinePreset + " (0 is no stop)" : "off")
         root._checkError = false
         root.lastError = ""
@@ -86,11 +86,11 @@ Singleton {
         // this one rather than dropping it, same as _recheckPending queues a
         // reconciliation that arrived while _checkProc was already running
         if (_toggleProc.running) {
-            console.debug(root.log, "silere-shell: reschedule queued behind a running chain, minutes", minutes)
+            console.debug(root.log, "galene: reschedule queued behind a running chain, minutes", minutes)
             root._pendingPresetMinutes = minutes
             return
         }
-        console.debug(root.log, "silere-shell: reschedule run, minutes", minutes)
+        console.debug(root.log, "galene: reschedule run, minutes", minutes)
         root._startTimed(minutes)
     }
 
@@ -175,12 +175,12 @@ Singleton {
         if (!root.available) return
         const asker = String(why || "a direct call")
         if (_checkProc.running) {
-            console.debug(root.log, "silere-shell: is-active check queued, asked by", asker)
+            console.debug(root.log, "galene: is-active check queued, asked by", asker)
             root._recheckPending = true
             root._recheckWhy = asker
             return
         }
-        console.debug(root.log, "silere-shell: is-active check, asked by", asker)
+        console.debug(root.log, "galene: is-active check, asked by", asker)
         root._checkWhy = asker
         _checkProc.exec(["systemctl", "--user", "is-active", "--quiet", root.unit])
     }
@@ -198,7 +198,7 @@ Singleton {
         root._recheckPending = false
         root._checkUnanswered = timedOut
         if (timedOut) {
-            console.warn(root.log, "silere-shell: is-active check timed out, asked by", root._checkWhy)
+            console.warn(root.log, "galene: is-active check timed out, asked by", root._checkWhy)
             // a toggle error names what actually failed, so a slow check does not replace it
             if (root.lastError.length === 0 || root._checkError) {
                 root._checkError = true
@@ -210,7 +210,7 @@ Singleton {
                 root.lastError = ""
             }
             if (root.manualActive !== (code === 0)) {
-                console.info(root.log, "silere-shell: is-active check found the run",
+                console.info(root.log, "galene: is-active check found the run",
                     code === 0 ? "started," : "ended,", "asked by", root._checkWhy + ", session idle:", Idle.isIdle)
                 // found rather than done here, so no chain tail follows to reread the list the
                 // unit just joined or left, and the list's own poll may be asleep with the session.
@@ -244,7 +244,7 @@ Singleton {
         onExited: (code) => {
             const failed = !_toggleProc.completedSuccessfully(code)
             if (failed && !root._chainIgnoreCurrent) {
-                console.warn(root.log, "silere-shell: toggle step failed:",
+                console.warn(root.log, "galene: toggle step failed:",
                     _toggleProc.command.slice(0, 3).join(" "), "exit", code, "timed out:", _toggleProc.timedOut)
                 // a hard failure mid-chain (systemd-run rejected, unit missing, ...)
                 // abandons the rest of the chain rather than starting a unit whose
@@ -279,7 +279,7 @@ Singleton {
                 const nextPreset = root._pendingPresetMinutes
                 root._pendingPresetMinutes = -1
                 if (root.manualActive) {
-                    console.debug(root.log, "silere-shell: queued reschedule run, minutes", nextPreset)
+                    console.debug(root.log, "galene: queued reschedule run, minutes", nextPreset)
                     root._startTimed(nextPreset)
                     return
                 }
@@ -299,7 +299,7 @@ Singleton {
             if (root._armedMinutes >= 0) {
                 root._stopDeadlineMs = root.manualActive && root._armedMinutes > 0
                     ? Date.now() + root._armedMinutes * 60000 : 0
-                console.debug(root.log, "silere-shell: stop deadline",
+                console.debug(root.log, "galene: stop deadline",
                     root._stopDeadlineMs > 0 ? "set, minutes " + root._armedMinutes : "cleared")
                 root._armedMinutes = -1
             }
@@ -382,13 +382,13 @@ Singleton {
             if (!_inhibitProc.completedSuccessfully(code)) {
                 // once per run of failures: without the watcher the poll comes round every 15s
                 if (!root._inhibitReadFailed) console.warn(root.log,
-                    "silere-shell: inhibitor list read failed, exit", code, "timed out:", _inhibitProc.timedOut)
+                    "galene: inhibitor list read failed, exit", code, "timed out:", _inhibitProc.timedOut)
                 root._inhibitReadFailed = true
             } else {
                 root._inhibitReadFailed = false
                 const who = root._parseIdleInhibitors(_inhibitOut.text)
                 if (who.length !== root._inhibitorCount) {
-                    console.debug(root.log, "silere-shell: idle inhibitors:", root._inhibitorCount, "->", who.length)
+                    console.debug(root.log, "galene: idle inhibitors:", root._inhibitorCount, "->", who.length)
                     root._inhibitorCount = who.length
                 }
                 root.inhibited = who.length > 0
@@ -417,7 +417,7 @@ Singleton {
     Connections {
         target: Idle
         function onIsIdleChanged() {
-            console.debug(root.log, "silere-shell: session idle:", Idle.isIdle, "run on:", root.manualActive)
+            console.debug(root.log, "galene: session idle:", Idle.isIdle, "run on:", root.manualActive)
             if (!Idle.isIdle && root.available) {
                 root._checkActive("the wake from idle")
                 root._checkInhibitors()
@@ -457,7 +457,7 @@ Singleton {
         stdout: SplitParser {
             onRead: line => {
                 if (line.indexOf("BlockInhibited") < 0) return
-                console.debug(root.log, "silere-shell: inhibitor change on the bus, session idle:", Idle.isIdle)
+                console.debug(root.log, "galene: inhibitor change on the bus, session idle:", Idle.isIdle)
                 root._checkInhibitors()
                 root._checkActive("the bus signal")
             }
@@ -465,7 +465,7 @@ Singleton {
         // reconciles any gap opened by a crash/restart cycle the instant the watcher is
         // back, same restat-on-restart idiom Recording.qml's inotifywait watcher uses
         onRunningChanged: {
-            console.debug(root.log, "silere-shell: inhibitor watcher running:", running)
+            console.debug(root.log, "galene: inhibitor watcher running:", running)
             // the unit as well as the list: a run that ended while the watcher was down
             // was announced to nobody, and with it back the polls go to sleep again
             if (running) {
@@ -474,7 +474,7 @@ Singleton {
             }
         }
         onGaveUpChanged: if (gaveUp) console.info(root.log,
-            "silere-shell: inhibitor watcher gave up; the 15s poll is the only reader")
+            "galene: inhibitor watcher gave up; the 15s poll is the only reader")
     }
 
     // the countdown's source of truth for display: an epoch-ms mirror of the stop
@@ -503,7 +503,7 @@ Singleton {
             // zeroed, so the poll's own no-match branch would skip that check),
             // and list-timers refills one merely slept through with the true
             // deadline systemd re-projects onto the realtime clock.
-            console.debug(root.log, "silere-shell: stop deadline passed, asking systemd for the unit and the timer")
+            console.debug(root.log, "galene: stop deadline passed, asking systemd for the unit and the timer")
             root._stopDeadlineMs = 0
             root._remainingMinutes = -1
             root._checkActive("the passed deadline")
@@ -583,7 +583,7 @@ Singleton {
             // chain tail is the authoritative source for this run now, so touch
             // nothing and let it land instead
             if (!root.manualActive || _toggleProc.running || root._armedMinutes >= 0) {
-                console.debug(root.log, "silere-shell: stop timer read dropped, the run is off or a chain is in flight")
+                console.debug(root.log, "galene: stop timer read dropped, the run is off or a chain is in flight")
                 return
             }
             const wasTimed = root._stopDeadlineMs > 0
@@ -598,7 +598,7 @@ Singleton {
             // no match covers both "n/a" (no timer scheduled: an untimed run) and a
             // process failure; either way there is nothing to count down
             if (!m) {
-                console.debug(root.log, "silere-shell: stop timer read found none listed, exit", code)
+                console.debug(root.log, "galene: stop timer read found none listed, exit", code)
                 root._stopDeadlineMs = 0
                 root._syncRemaining()
                 if (wasTimed) root._checkActive("the stop timer going")
@@ -609,13 +609,13 @@ Singleton {
             // <=0 means the timer already fired but the unit hasn't been reaped from
             // is-active yet — treat it as gone now instead of waiting for the next poll
             if (!isFinite(target.getTime()) || diffMs <= 0) {
-                console.debug(root.log, "silere-shell: stop timer read found it already elapsed")
+                console.debug(root.log, "galene: stop timer read found it already elapsed")
                 root._stopDeadlineMs = 0
                 root._syncRemaining()
                 if (wasTimed) root._checkActive("the stop timer going")
                 return
             }
-            console.debug(root.log, "silere-shell: stop timer read found it due in seconds:", Math.round(diffMs / 1000))
+            console.debug(root.log, "galene: stop timer read found it due in seconds:", Math.round(diffMs / 1000))
             root._stopDeadlineMs = target.getTime()
             root._syncRemaining()
         }

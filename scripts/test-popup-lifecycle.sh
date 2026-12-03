@@ -34,11 +34,11 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-log="$(mktemp "${TMPDIR:-/tmp}/silere-popup-lifecycle.XXXXXX.log")"
-cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-popup-lifecycle-cfg.XXXXXX")"
-reduced_cfg="$(mktemp -d "${TMPDIR:-/tmp}/silere-popup-lifecycle-cfg.XXXXXX")"
-runtime="$(mktemp -d "${TMPDIR:-/tmp}/silere-popup-lifecycle-runtime.XXXXXX")"
-probe_project="$(mktemp -d "${TMPDIR:-/tmp}/silere-popup-lifecycle-project.XXXXXX")"
+log="$(mktemp "${TMPDIR:-/tmp}/galene-popup-lifecycle.XXXXXX.log")"
+cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-popup-lifecycle-cfg.XXXXXX")"
+reduced_cfg="$(mktemp -d "${TMPDIR:-/tmp}/galene-popup-lifecycle-cfg.XXXXXX")"
+runtime="$(mktemp -d "${TMPDIR:-/tmp}/galene-popup-lifecycle-runtime.XXXXXX")"
+probe_project="$(mktemp -d "${TMPDIR:-/tmp}/galene-popup-lifecycle-project.XXXXXX")"
 chmod 0700 "$runtime"
 mkdir -p "$probe_project/modules/menu"
 cp "$PROBE_SOURCE" "$probe_project/modules/menu/probe-popup-lifecycle-owner.qml"
@@ -67,11 +67,11 @@ printf '%s\n' \
     '    }' \
     '}' > "$probe_project/probe-popup-lifecycle.qml"
 
-mkdir -p "$cfg/silere-shell"
-printf '{"__version":1}\n' > "$cfg/silere-shell/settings.json"
-mkdir -p "$reduced_cfg/silere-shell"
+mkdir -p "$cfg/galene"
+printf '{"__version":1}\n' > "$cfg/galene/settings.json"
+mkdir -p "$reduced_cfg/galene"
 printf '{"__version":1,"reduceMotion":true}\n' \
-    > "$reduced_cfg/silere-shell/settings.json"
+    > "$reduced_cfg/galene/settings.json"
 
 run_probe() { # $1 = label, $2 = config dir
     : > "$log"

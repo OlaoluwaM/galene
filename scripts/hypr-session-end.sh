@@ -117,12 +117,12 @@ _notify_failure() {
         busctl --user status org.freedesktop.Notifications >/dev/null 2>&1 && break
         sleep 0.25
     done
-    notify-send --urgency=critical --app-name=silere-shell "$fail_title" "$1"
+    notify-send --urgency=critical --app-name=galene "$fail_title" "$1"
 }
 
 if $watch; then
     # nothing has been asked to close yet, so the shell is still up to show this
-    if ! log="$(mktemp -p "${XDG_RUNTIME_DIR:-/tmp}" silere-session-end.XXXXXX)"; then
+    if ! log="$(mktemp -p "${XDG_RUNTIME_DIR:-/tmp}" galene-session-end.XXXXXX)"; then
         _notify_failure "Couldn't create a log for hyprshutdown, so nothing was closed."
         exit 0
     fi
@@ -177,7 +177,7 @@ if command -v hyprshutdown >/dev/null 2>&1 && command -v systemd-run >/dev/null 
     shell_unit="$(systemctl --user whoami 2>/dev/null)" || shell_unit=""
     case "$shell_unit" in *.service) restore_units="$(_running_session_units "$shell_unit")" ;; esac
     # a transient unit starts from the user manager's environment, which need not carry the session's
-    exec systemd-run --user --collect --quiet --unit=silere-session-end \
+    exec systemd-run --user --collect --quiet --unit=galene-session-end \
         -E PATH -E WAYLAND_DISPLAY -E HYPRLAND_INSTANCE_SIGNATURE -E XDG_RUNTIME_DIR \
         -- bash "$0" --watch "$restore_units" "$action" "$exit_text" "$@"
 fi

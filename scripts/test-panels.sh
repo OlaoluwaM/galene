@@ -47,7 +47,7 @@ if [ "$count" -eq 0 ]; then
     exit 1
 fi
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-panels.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-panels.XXXXXX")"
 log="$probe_root/probe.log"
 probe_cfg="$probe_root/config-home"
 probe_project="$probe_root/project"
@@ -60,7 +60,7 @@ trap cleanup EXIT
 
 # An empty config dir is the default state, and it keeps the probe off the live
 # settings.json — these surfaces write through the same singletons the shell does.
-mkdir -p "$probe_cfg/silere-shell" "$probe_project"
+mkdir -p "$probe_cfg/galene" "$probe_project"
 # Quickshell treats its entry file's directory as the project root. Keep the source
 # tree beside this disposable entry point so local config, services, and modules
 # imports resolve as they do from shell.qml.
@@ -70,7 +70,7 @@ _probe_project "$ROOT" "$PROBE" "$probe_project"
 # Force the Wayland platform so an inherited offscreen setting cannot turn this into
 # the headless surface check. Never pkill: a name match would take down the user's shell.
 XDG_CONFIG_HOME="$probe_cfg" XDG_STATE_HOME="$probe_cfg" XDG_CACHE_HOME="$probe_cfg/cache" \
-    SILERE_PROBE_ROOT="$ROOT" SILERE_PROBE_LIST="$list" \
+    GALENE_PROBE_ROOT="$ROOT" GALENE_PROBE_LIST="$list" \
     QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=wayland QT_NO_XDG_DESKTOP_PORTAL=1 \
     setsid qs -p "$probe_project/${PROBE##*/}" --no-color >"$log" 2>&1 &
 probe_pid=$!

@@ -38,7 +38,7 @@ if _session_locked; then
     exit 1
 fi
 
-probe_root="$(mktemp -d "${TMPDIR:-/tmp}/silere-notification-stack.XXXXXX")"
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-notification-stack.XXXXXX")"
 probe_pid=""
 cleanup() {
     local rc=$?
@@ -46,7 +46,7 @@ cleanup() {
     if [ "$rc" -ne 0 ] && _session_locked; then
         echo "note: the session locked during the run; the failure above may be the withheld frames" >&2
     fi
-    if [ "${SILERE_PROBE_KEEP:-0}" = 1 ]; then
+    if [ "${GALENE_PROBE_KEEP:-0}" = 1 ]; then
         echo "kept notification stack probe: $probe_root" >&2
         return
     fi
@@ -178,10 +178,10 @@ run_mode() { # $1 = label, $2 = reduce motion, $3 = idle state, $4 = implementat
     local label="$1" reduce="$2" idle="$3" implementation="$4" action="${5:-none}" log cfg first_id second_id third_id
     prepare_project "$idle" "$implementation" "$action"
     cfg="$probe_root/config-$label"
-    mkdir -p "$cfg/silere-shell" "$probe_root/runtime-$label"
+    mkdir -p "$cfg/galene" "$probe_root/runtime-$label"
     chmod 0700 "$probe_root/runtime-$label"
     printf '{"__version":1,"notifMaxVisible":2,"reduceMotion":%s}\n' "$reduce" \
-        >"$cfg/silere-shell/settings.json"
+        >"$cfg/galene/settings.json"
     log="$probe_root/$label.log"
     XDG_CONFIG_HOME="$cfg" XDG_STATE_HOME="$cfg" XDG_CACHE_HOME="$cfg/cache" XDG_RUNTIME_DIR="$probe_root/runtime-$label" \
         WAYLAND_DISPLAY="$wayland_socket" QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=wayland \
@@ -296,11 +296,11 @@ run_height_mode() { # $1 = label, $2 = timeout or expand, $3 = implementation
     third_id=""
     prepare_project false "$implementation" "$action"
     cfg="$probe_root/config-$label"
-    mkdir -p "$cfg/silere-shell" "$probe_root/runtime-$label"
+    mkdir -p "$cfg/galene" "$probe_root/runtime-$label"
     chmod 0700 "$probe_root/runtime-$label"
     max_visible=0
     [ "$action" = timeout ] && max_visible=2
-    printf '{"__version":1,"notifMaxVisible":%s,"reduceMotion":false}\n' "$max_visible" >"$cfg/silere-shell/settings.json"
+    printf '{"__version":1,"notifMaxVisible":%s,"reduceMotion":false}\n' "$max_visible" >"$cfg/galene/settings.json"
     log="$probe_root/$label.log"
     XDG_CONFIG_HOME="$cfg" XDG_STATE_HOME="$cfg" XDG_CACHE_HOME="$cfg/cache" XDG_RUNTIME_DIR="$probe_root/runtime-$label" \
         WAYLAND_DISPLAY="$wayland_socket" QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=wayland \
