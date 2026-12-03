@@ -217,7 +217,7 @@ escape hatch 1 hands the session to hyprlock.
 ## After it passes
 
 1. Decide whether to keep `"follow-shell"` set for daily use until step 12.
-2. Bring the branch under test into `custom-branch` and push it, then merge
+2. Bring the branch under test into `main` and push it, then merge
    nixos-config's matching branch and re-lock it in the same rebuild, as
    README.md's "Pinning from nixos-config" describes. Settings keys the change
    adds or removes tie the two together.

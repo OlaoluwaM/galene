@@ -55,7 +55,7 @@ through it.
 
 ## Git discipline
 
-- `custom-branch` history is never rewritten: no amend, no rebase, no
+- `main` history is never rewritten: no amend, no rebase, no
   force-push. Nothing at or below origin gets rewritten either.
 - One commit per task item. Subjects are short, lowercase, and imperative,
   like the ones already in `git log`. No Co-Authored-By and no

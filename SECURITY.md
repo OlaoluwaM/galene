@@ -3,7 +3,7 @@
 ## Reporting
 
 This is a personal fork with one user. It takes no outside issues, pull
-requests or vulnerability reports. Fixes land on `custom-branch`.
+requests or vulnerability reports. Fixes land on `main`.
 
 ## Scope
 

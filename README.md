@@ -32,18 +32,24 @@ On top of upstream, the fork carries its own features:
 
 All this while keeping upstream's token architecture and restraint intact.
 
-## There are a couple important branches
+## Based on silere-shell
 
-- **`custom-branch`** is where all our custom work lies. It is what `nixos-config`
-  pins and where every feature lands. Agents never rewrite its history;
-  selected upstream changes land as new commits.
-- **`upstream/main`** is upstream's development branch. We read it to select
-  useful changes. We never write to it.
-- **`main`** (this fork's, on origin) is a clean mirror of `upstream/main`.
-  Compare its tree with the fork using `git diff main custom-branch`.
-  Selective imports do not advance the shared ancestor, so a three-dot diff
-  does not compare the current upstream and fork trees. `main` never merges
-  with `custom-branch`; the two branches do different jobs.
+This project is based on [silere-shell](https://github.com/s3rven/silere-shell)
+by s3rven, and keeps its MIT license and copyright notice in
+[LICENSE](LICENSE). It no longer tracks that project: since
+[ADR 0006](adrs/0006-stop-reconciling-with-upstream-and-take-only-chosen-cherry-picks.md)
+nothing merges from it, and the clone has no remote for it.
+
+## Branches
+
+- **`main`** is where all work lands and what `nixos-config` pins. Agents
+  never rewrite its history; selected upstream changes land as new commits.
+- **`custom-branch`** on origin held the work until it moved to `main` on
+  2026-12-03. It stays as a fallback pin; nothing new lands on it.
+
+Upstream is read without a remote. Browse it with
+`gh api repos/s3rven/silere-shell/...`, and fetch a commit to pick with
+`git fetch https://github.com/s3rven/silere-shell.git <sha>`.
 
 ## Cherry-picks from upstream
 
@@ -79,7 +85,7 @@ A pick's commit message is its record. The dated integration records under
 History stays intact because nixos-config pins this branch by commit. Undo a
 landed cherry-pick with a revert, accounting for any dependent follow-ups.
 A cherry-pick does not authorize rebases, amendments, or resets of
-`custom-branch` history.
+`main` history.
 
 ### Historical integrations
 
@@ -91,7 +97,7 @@ records made under the previous release-tag policy.
 `nixos-config` pins this fork by commit in its `flake.lock`. Re-locking
 goes in this order:
 
-1. Push `custom-branch`.
+1. Push `main`.
 2. In `nixos-config`, run `nix flake update silere-shell`. Check that the
    new `rev` in `flake.lock` matches the tip you just pushed.
 3. Sanity-check the evaluation without building:
