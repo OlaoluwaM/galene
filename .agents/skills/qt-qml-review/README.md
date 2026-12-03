@@ -32,7 +32,7 @@ deterministic Python linter with six parallel deep-analysis agents.
 
 ## Repository installation
 
-This copy is checked into `.agents/skills/qt-qml-review/` for Silere Shell.
+This copy is checked into `.agents/skills/qt-qml-review/` for Galene.
 Codex discovers it within this repository; `AGENTS.md` points other agents
 to the same local workflow. Preserve its references and license when updating.
 

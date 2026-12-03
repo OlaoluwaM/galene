@@ -3,7 +3,7 @@
 The hand-run checklist for the lock screen in
 [lock-screen-plan.md](lock-screen-plan.md), run in the real Hyprland session on
 the NixOS install. Tick each box as it passes. When one fails, note what
-happened and the matching lines of `journalctl --user -t silere-lock`, then stop
+happened and the matching lines of `journalctl --user -t hypr-shell-lock`, then stop
 and report it before moving on.
 
 ## Before you start
@@ -14,24 +14,24 @@ and report it before moving on.
   a lock ever gets stuck. Read "Escape hatches" below first, and check that
   `hyprctl instances` on that TTY lists your session.
 - [ ] Back up the shell's settings, so a lock that wrote them by mistake can be
-  undone: `cp -a ~/.config/silere-shell ~/silere-shell-config.qa-backup`.
+  undone: `cp -a ~/.config/galene ~/galene-config.qa-backup`.
 - [ ] Note the current system generation (`nixos-rebuild list-generations |
   tail -n 1`), so you know what `--rollback` returns to.
 - [ ] Both repositories are on the branches under test, with clean trees.
-- [ ] nixos-config is built against the local fork, never a re-lock to an
+- [ ] nixos-config is built against the local checkout, never a re-lock to an
   unpushed branch:
 
   ```sh
   cd ~/nixos-config
   sudo nixos-rebuild switch --flake .#boreas \
-    --override-input silere-shell path:/home/olaolu/Desktop/dev/silere-shell
+    --override-input galene path:/home/olaolu/Desktop/dev/galene
   ```
 
-- [ ] `/etc/pam.d/silere-lock` exists, and `hyprctl getoption
+- [ ] `/etc/pam.d/galene-lock` exists, and `hyprctl getoption
   misc:allow_session_lock_restore` reports `1`.
 - [ ] `grep InhibitDelayMaxSec /etc/systemd/logind.conf` shows `10`.
-- [ ] The silere-shell service restarted onto the new build (`systemctl --user
-  status silere-shell.service` shows a start time after the switch).
+- [ ] The desktop-shell service restarted onto the new build (`systemctl --user
+  status desktop-shell.service` shows a start time after the switch).
 
 ## Escape hatches
 
@@ -68,7 +68,7 @@ last.
 
    ```sh
    systemctl --user stop hypridle.service
-   pkill -f '/bin/silere-lock'
+   pkill -f '/bin/hypr-shell-lock'
    ```
 
    `systemctl --user start hypridle.service` brings idle locking back.
@@ -96,8 +96,8 @@ last.
    never be needed.
 
 If settings changed while locked, restore them from the backup:
-`rm -rf ~/.config/silere-shell && cp -a ~/silere-shell-config.qa-backup
-~/.config/silere-shell`, then `systemctl --user restart silere-shell.service`.
+`rm -rf ~/.config/galene && cp -a ~/galene-config.qa-backup
+~/.config/galene`, then `systemctl --user restart desktop-shell.service`.
 
 ## Phase 1: hyprlock mode (the default)
 
@@ -108,7 +108,7 @@ wrapper before the new lock is in play.
 - [ ] While hyprlock is up, Ctrl+Alt+F3 reaches the spare TTY and Ctrl+Alt+F1 or
   F2 comes back to the lock. Every escape hatch depends on this, so do not go
   on to Phase 2 if it fails.
-- [ ] `journalctl --user -t silere-lock -n 20` shows `locking with hyprlock` and
+- [ ] `journalctl --user -t hypr-shell-lock -n 20` shows `locking with hyprlock` and
   `hyprlock exited after an unlock`.
 - [ ] Super+L twice in quick succession: one hyprlock (`pgrep -c -x hyprlock`
   reads 1 while locked), and the second request logs `a lock is already
@@ -179,19 +179,19 @@ escape hatch 1 hands the session to hyprlock.
 
 - [ ] From the TTY, while the new lock is up: `pkill -KILL -f 'lock\.qml'`.
   Within about a second hyprlock takes over, and `journalctl --user -t
-  silere-lock -p warning` shows the exit and the fallback. Unlock with hyprlock.
+  hypr-shell-lock -p warning` shows the exit and the fallback. Unlock with hyprlock.
 - [ ] From the TTY, while locked: `systemctl --user restart hypridle`. The lock
   stays up (it runs in its own scope).
 - [ ] Unlock, then press Super+L again straight away: it locks again.
 - [ ] The menu's Lock locks with the new lock, and its lines appear under `-t
-  silere-lock` (not under `-u hypridle.service`).
+  hypr-shell-lock` (not under `-u hypridle.service`).
 
 ### Logging
 
-- [ ] `journalctl --user -t silere-lock` shows each lock from request to unlock,
+- [ ] `journalctl --user -t hypr-shell-lock` shows each lock from request to unlock,
   with no colour codes.
 - [ ] Nothing in it contains the password, its length, or PAM's prompt text
-  (`journalctl --user -t silere-lock -g 'Password'` finds nothing).
+  (`journalctl --user -t hypr-shell-lock -g 'Password'` finds nothing).
 - [ ] Debug: turn debug logging on as
   [debugging.md](debugging.md#debugging-the-lock) describes, then Super+L:
   debug lines appear. Turn it off the same way; don't leave debug on, since it
@@ -199,7 +199,7 @@ escape hatch 1 hands the session to hyprlock.
 
 ### Settings and font
 
-- [ ] The lock writes nothing: `stat ~/.config/silere-shell/*` before and after
+- [ ] The lock writes nothing: `stat ~/.config/galene/*` before and after
   a lock shows the same modification times.
 - [ ] Interface page, Lock screen, Font: pick another family; the next lock uses
   it, and the clock, date and battery still line up.
@@ -212,7 +212,7 @@ escape hatch 1 hands the session to hyprlock.
 - [ ] Remove the `lockScreen` line, rebuild: Super+L is hyprlock again. Rollback
   is that one line.
 - [ ] Remove the settings backup once you're satisfied: `rm -rf
-  ~/silere-shell-config.qa-backup`.
+  ~/galene-config.qa-backup`.
 
 ## After it passes
 

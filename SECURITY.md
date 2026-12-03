@@ -2,12 +2,12 @@
 
 ## Reporting
 
-This is a personal fork with one user. It takes no outside issues, pull
+This is a personal project with one user. It takes no outside issues, pull
 requests or vulnerability reports. Fixes land on `main`.
 
 ## Scope
 
-Silere runs as the user's own session, with their permissions. It has no daemon,
+Galene runs as the user's own session, with their permissions. It has no daemon,
 no network listener, and no privileged helper. What's in scope:
 
 - Notification content reaching the shell over D-Bus, including icon and image paths.

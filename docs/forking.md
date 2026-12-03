@@ -1,4 +1,4 @@
-# Forking Silere
+# Forking Galene
 
 Fork it, strip it, rebrand it. Most changes touch two or three files, and
 `bash scripts/check.sh` tells you if you missed one — you don't need to know the
@@ -83,12 +83,12 @@ the menu's Night Light row opens the card through `NightLightPopupState`, so del
 
 The name appears a few hundred times, nearly all of it cosmetic. Two matter:
 
-- the **layer-shell namespaces** (`silere-bar`, `silere-menu`, …) — compositor blur
+- the **layer-shell namespaces** (`galene-bar`, `galene-menu`, …) — compositor blur
   and animation rules match those strings
-- the **config directory** `"/silere-shell"` in `services/ConfigStore.qml` —
+- the **config directory** `"/galene"` in `services/ConfigStore.qml` —
   changing it leaves the old `settings.json` behind
 
-`grep -rIl silere .` finds the rest.
+`grep -rIl galene .` finds the rest.
 
 ## Before you push
 
@@ -99,7 +99,7 @@ and size rows with `Metrics.rowHeightFor()` rather than a number.
 
 ## Developing with Nix
 
-This fork ships a development-only `flake.nix`: `nix develop` gives you `qs`,
+Galene ships a development-only `flake.nix`: `nix develop` gives you `qs`,
 the matching Qt QML validation tools, JetBrainsMono Nerd Font, `hyprctl`,
 `matugen`, and the other tools the shell and its checks need. Run the gates
 there with `nix develop . --command bash scripts/check.sh`;
@@ -107,6 +107,6 @@ there with `nix develop . --command bash scripts/check.sh`;
 makes strict.
 
 The flake exposes no packages on purpose: the NixOS configuration that deploys
-this fork consumes the repo as a plain source input and does its own packaging
+Galene consumes the repo as a plain source input and does its own packaging
 (it substitutes `config/GeneratedDefaults.qml` at build time), so packaging
 logic lives there, not here.

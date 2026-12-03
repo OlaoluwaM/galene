@@ -159,7 +159,7 @@ Add `pkgs.jetbrains-mono` to the dev shell's fonts in `flake.nix`, so
 `check.sh` measures the lock font's real default face (step 2 of the
 [lock screen plan](docs/lock-screen-plan.md)).
 
-Deferred on 2026-10-27 because at the fork's pinned nixpkgs that package builds
+Deferred on 2026-10-27 because at the pinned nixpkgs that package builds
 from source and one of its fixed-output inputs fails its hash, so it waits for
 a nixpkgs bump.
 
@@ -190,45 +190,6 @@ should cover both, or say why not.
 Deferred on 2026-11-11 because nothing is broken for lack of it and it touches
 every runner at once. The runners differ in small ways, so convert them a few
 at a time and run the full check after each batch.
-
-## Rename and rebrand the project
-
-Give the project a name and an identity of its own. Since
-[ADR 0006](adrs/0006-stop-reconciling-with-upstream-and-take-only-chosen-cherry-picks.md)
-it is developed in its own direction, but it still carries the fork's name:
-the README is titled "Silere-shell Fork", and README.md, AGENTS.md,
-SECURITY.md and the documents under `docs/` call it "the fork" throughout.
-
-A rename reaches past the documents. These names are contracts with things
-outside the repository, so each needs a decision on whether it changes and,
-if it does, a change on the other side in the same step:
-
-- the repository's name and the flake input that nixos-config pins;
-- nixos-config's `silere.nix` module and the options it declares;
-- the `silere-shell.service` user unit and the `silere-lock` wrapper;
-- the configuration directory, `~/.config/silere-shell`, with the settings
-  and notification history a running install already keeps there;
-- the `silere-*` layer-shell namespaces, which the compositor's blur and
-  animation rules match by exact string;
-- the `silere.*` logging categories and the `silere-shell:` message prefix,
-  which [docs/debugging.md](docs/debugging.md) tells a reader to filter on;
-- the IPC targets a keybind or script calls;
-- the `silere-lock` PAM service, which `modules/lock/LockState.qml` and
-  nixos-config's PAM entry must name alike, and the `SILERE_LOCK_*`
-  variables the lock wrapper sets for `lock.qml`;
-- `~/.config/matugen/silere-shell.json`, which nixos-config's matugen
-  template writes and `config/MatugenPalette.qml` reads;
-- the `silere-shell` sender name in the `dndBypassApps` default.
-
-Credit to the original project and its license stay whatever the new name is.
-
-Deferred on 2026-11-11 by the maintainer: the current "fork" naming stays in
-place for now. On 2026-12-03 the maintainer chose to rename every contract
-above, not only the documents, as one coordinated change across both
-repositories, started once the work then in flight had landed. The new name
-is Galene, after the Greek goddess of the calm sea, chosen the same day.
-Every document that names the project, its branch or any of the contracts
-above is brought up to date in the same change.
 
 ## Notification stack probe: a missed height frame
 

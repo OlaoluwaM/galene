@@ -1,13 +1,16 @@
 # Documents
 
 An index of the documents under `docs/` and the decision records under
-`adrs/`. [README.md](../README.md) says what the fork is and how it takes
+`adrs/`. [README.md](../README.md) says what Galene is and how it takes
 upstream changes, and [AGENTS.md](../AGENTS.md) holds the working rules for
 agents.
 
+The dated records, the ADRs and the lock screen plan predate the rename to
+Galene (2026-12-03) and keep the names of their time.
+
 ## Living documents
 
-- [forking.md](forking.md): forking Silere, and how to change the shell.
+- [forking.md](forking.md): forking Galene, and how to change the shell.
 - [debugging.md](debugging.md): finding the shell's logs in the journal,
   and debugging the lock, notifications, network, caffeine and night light.
 - [lock-screen-plan.md](lock-screen-plan.md): the lock screen's design and

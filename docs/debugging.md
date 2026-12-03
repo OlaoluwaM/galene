@@ -2,54 +2,54 @@
 
 ## Finding the shell's logs
 
-The deployed shell is the user unit `silere-shell.service`, so
-`journalctl --user -u silere-shell` shows everything it prints, Qt's and
-Quickshell's own messages included. `journalctl --user -u silere-shell -g
-'silere[-.]'` keeps only the shell's own lines: each names a `silere.` category
-or starts with `silere-shell: `. The lock, network, caffeine, night light and
-audio lines do both, so `-g silere-shell` alone finds those; the notification
+The deployed shell is the user unit `desktop-shell.service`, so
+`journalctl --user -u desktop-shell` shows everything it prints, Qt's and
+Quickshell's own messages included. `journalctl --user -u desktop-shell -g
+'galene[-:.]'` keeps only the shell's own lines: each names a `galene.` category
+or starts with `galene: `. The lock, network, caffeine, night light and
+audio lines do both, so `-g 'galene: '` alone finds those; the notification
 history's lines start with `history:` or `grouping:` under their category, and
 the delivery gate's with `delivery:`. A
-line reads `INFO silere.network: silere-shell: link watcher up`: the level,
+line reads `INFO galene.network: galene: link watcher up`: the level,
 the category, then the message.
 
 Each area logs under a category of its own:
 
-- `silere.lock`: the lock screen, below.
-- `silere.notifications`: the history, the menu's grouping of it, and which
+- `galene.lock`: the lock screen, below.
+- `galene.notifications`: the history, the menu's grouping of it, and which
   notifications were held back or let through.
-- `silere.network`: the VPN indicator and the kernel link watcher.
-- `silere.caffeine`: the idle inhibitor unit and its stop timer.
-- `silere.nightlight`: the sunsetr unit, its status stream and its config.
-- `silere.audio`: which apps hold the microphone, behind the mic chip.
+- `galene.network`: the VPN indicator and the kernel link watcher.
+- `galene.caffeine`: the idle inhibitor unit and its stop timer.
+- `galene.nightlight`: the sunsetr unit, its status stream and its config.
+- `galene.audio`: which apps hold the microphone, behind the mic chip.
 
-`journalctl --user -u silere-shell -g 'silere\.network'` shows one category.
+`journalctl --user -u desktop-shell -g 'galene\.network'` shows one category.
 Warnings mean something failed or timed out, Info a state change someone may
 ask about later, and Debug the detail of single events. Debug is off by
 default. To turn one category's Debug lines on, run `systemctl --user
-set-environment QT_LOGGING_RULES="silere.network.debug=true"` and restart
-`silere-shell.service`; unset it and restart again to turn them off. A dev
+set-environment QT_LOGGING_RULES="galene.network.debug=true"` and restart
+`desktop-shell.service`; unset it and restart again to turn them off. A dev
 instance (`nix develop . --command qs -p shell.qml`) prints the same lines to
-its terminal, and `QT_LOGGING_RULES=silere.network.debug=true` in front of the
+its terminal, and `QT_LOGGING_RULES=galene.network.debug=true` in front of the
 command turns Debug on there. The lock logs under its own journal tag as well,
 which the next section covers.
 
 ## Debugging the lock
 
-Every lock goes through nixos-config's `silere-lock` wrapper, which logs its
+Every lock goes through nixos-config's `hypr-shell-lock` wrapper, which logs its
 own decisions and the lock process's output under one journal tag:
 
-- `journalctl --user -t silere-lock` shows each lock: the wrapper's decisions,
-  the lock process's `silere.lock` lines, and hyprlock's output after a
+- `journalctl --user -t hypr-shell-lock` shows each lock: the wrapper's decisions,
+  the lock process's `galene.lock` lines, and hyprlock's output after a
   fallback.
-- `journalctl --user -t silere-lock -p warning` lists only the wrapper's
+- `journalctl --user -t hypr-shell-lock -p warning` lists only the wrapper's
   warnings: every fallback to hyprlock, with its reason, and every exit other
   than an unlock. The lock process's own lines all arrive at one priority, so
   filter those with `-g WARN`.
 - `journalctl --user -u hypridle.service` shows the requests that reached the
   wrapper through hypridle (idle, Super+L, suspend). The menu's Lock asks
   Hyprland to run the wrapper instead, so those requests show only under the
-  `silere-lock` tag.
+  `hypr-shell-lock` tag.
 
 The lock's exit status says how it ended: 0 the user unlocked, 1 the
 compositor has no session-lock support, 2 the lock ended without an unlock,
@@ -57,7 +57,7 @@ compositor has no session-lock support, 2 the lock ended without an unlock,
 sandboxed, 255 a QML load error. Anything but 0 hands the session to hyprlock.
 
 Debug detail (PAM message text, timings) is off by default. To turn it on, run
-`systemctl --user set-environment QT_LOGGING_RULES="silere.lock.debug=true"` and
+`systemctl --user set-environment QT_LOGGING_RULES="galene.lock.debug=true"` and
 restart hypridle, which starts the wrapper for idle, Super+L and suspend; lock
 with Super+L to see them. The menu's Lock starts the wrapper through Hyprland
 instead, in Hyprland's environment, which that setting never reaches. `systemctl
@@ -65,13 +65,13 @@ instead, in Hyprland's environment, which that setting never reaches. `systemctl
 off. The typed password, its length and PAM's responses are never logged.
 
 To work on the layout, preview it in a window instead of locking:
-`SILERE_LOCK_PREVIEW=1 nix develop . --command qs -p lock.qml`. Started any
+`GALENE_LOCK_PREVIEW=1 nix develop . --command qs -p lock.qml`. Started any
 other way outside the wrapper, `lock.qml` refuses to lock and exits 3.
 
 ## Debugging notification history
 
-The history and the menu's grouping of it log under the `silere.notifications`
-category, which `journalctl --user -u silere-shell -g silere.notifications`
+The history and the menu's grouping of it log under the `galene.notifications`
+category, which `journalctl --user -u desktop-shell -g galene.notifications`
 shows. Removing one row or one run logs four lines: the row and the run
 the delegate thought it held, the rows the model actually removed, and the
 page's runs before and after, each as app, length, and whether a stack stands
@@ -83,8 +83,8 @@ text is never logged.
 
 Updates that replace a row, trims and the grouping's open-state bookkeeping
 log at Debug. To see them, run `systemctl --user set-environment
-QT_LOGGING_RULES="silere.notifications.debug=true"` and restart
-`silere-shell.service`; unset it and restart again to turn them off.
+QT_LOGGING_RULES="galene.notifications.debug=true"` and restart
+`desktop-shell.service`; unset it and restart again to turn them off.
 
 Two more lines come from the start-up and the page. A `notifications.json`
 that still carries the `seen` and `times` of an older version logs one Info

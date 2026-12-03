@@ -1,4 +1,4 @@
-# Silere-shell Fork
+# Galene
 
 [demo](./assets/demo.mp4)
 [demo2](./assets/demo2.mp4)
@@ -8,16 +8,23 @@
 A personal Quickshell/QML desktop shell, begun as a fork of [s3rven/silere-shell](https://github.com/s3rven/silere-shell) and now developed in its own direction. It serves as the only shell of a NixOS/Hyprland profile.
 
 The shell requires Quickshell 0.3.1 or newer, the floor that
-`SILERE_MIN_QUICKSHELL` in `scripts/lib/qml-modules.sh` sets. This repository's
+`GALENE_MIN_QUICKSHELL` in `scripts/lib/qml-modules.sh` sets. This repository's
 development flake pins a later commit, which follows Hyprland's workspace id
 changes and emits `WlSessionLock.locked` on unlock, the signal the lock exits
 on; the deploying NixOS configuration must supply a Quickshell at least that
-new before it re-locks the fork.
+new before it re-locks Galene.
 
 It is the shell for the Hyprland profile in my [`nixos-config`](https://github.com/OlaoluwaM/nixos-config). `nixos-config` consumes
-the fork as a flake input (a source dependency pinned by commit), packages it, and writes its declared defaults into `config/GeneratedDefaults.qml` at build time.
+Galene as the flake input `galene` (a source dependency pinned by commit,
+`github:OlaoluwaM/galene/main`), packages it, and writes its declared defaults
+into `config/GeneratedDefaults.qml` at build time.
 
-On top of upstream, the fork carries its own features:
+The shell keeps its settings and notification history in `~/.config/galene`.
+Before the rename it was `~/.config/silere-shell`. nixos-config's unit moves
+that folder to `~/.config/galene` before the shell starts, if the new folder
+does not exist yet.
+
+On top of silere-shell, Galene carries its own features:
 
 - a keybindings viewer
 - a redesigned media surface
@@ -26,7 +33,7 @@ On top of upstream, the fork carries its own features:
 - adaptive frosted glass that follows a sample of the wallpaper
 - a sound settings section
 - a lock screen, `lock.qml`: its own short-lived process beside `shell.qml`,
-  started for each lock by nixos-config's `silere-lock` wrapper, with hyprlock
+  started for each lock by nixos-config's `hypr-shell-lock` wrapper, with hyprlock
   as the fallback
 - packaging hooks that allow for some declarative configuration
 
@@ -56,15 +63,15 @@ Upstream is read without a remote. Browse it with
 There is no reconciliation with upstream, at any point, and no full merge.
 An upstream idea or commit comes in only as an individual cherry-pick the
 maintainer chooses, adapted to this code. Prioritize applicable bug fixes,
-then improvements the fork actually needs. Selected commits may come from a
+then improvements Galene actually needs. Selected commits may come from a
 release or development history; inspect exact commits and their dependencies
 before importing either. The rationale is in
 [ADR 0006](adrs/0006-stop-reconciling-with-upstream-and-take-only-chosen-cherry-picks.md).
 
 For each integration:
 
-1. Inspect the upstream change against the current fork. Identify its benefit,
-   prerequisites, affected fork behavior, and validation before editing.
+1. Inspect the upstream change against the current code. Identify its benefit,
+   prerequisites, affected Galene behavior, and validation before editing.
 2. Keep the scope to one coherent change and its necessary dependencies.
    Cherry-pick compatible implementations; port the relevant behavior into
    redesigned areas. A clean application is not proof of compatibility.
@@ -75,7 +82,7 @@ For each integration:
    conflict resolution. Adapted commits name their sources and explain the
    material adaptations. Keep one commit per task item, per AGENTS.md.
 4. Run the repository gates in [AGENTS.md](AGENTS.md), plus checks of the
-   affected fork behavior. Validate interactive Hyprland changes in a
+   affected Galene behavior. Validate interactive Hyprland changes in a
    throwaway instance and label mock or static coverage accurately.
 
 A pick's commit message is its record. The dated integration records under
@@ -94,24 +101,25 @@ records made under the previous release-tag policy.
 
 ## Pinning from nixos-config
 
-`nixos-config` pins this fork by commit in its `flake.lock`. Re-locking
+`nixos-config` pins Galene by commit in its `flake.lock`. Re-locking
 goes in this order:
 
 1. Push `main`.
-2. In `nixos-config`, run `nix flake update silere-shell`. Check that the
+2. In `nixos-config`, run `nix flake update galene`. Check that the
    new `rev` in `flake.lock` matches the tip you just pushed.
 3. Sanity-check the evaluation without building:
    `nix build .#nixosConfigurations.boreas.config.system.build.toplevel --dry-run`
 4. Commit the lockfile alone, as
-   `chore: Re-lock silere-shell for <what changed>`.
+   `chore: Re-lock galene for <what changed>`.
 5. `nixos-rebuild switch`, then test it live.
 
-One coupling rule makes the order matter. When a fork commit adds or
+One coupling rule makes the order matter. When a Galene commit adds or
 removes a settings key (a packaging-only key like `recordingStopCommand`
 or `wallpaperCommand`, or an upstream import that changes the set), nothing
-works until `nixos-config`'s silere module
-(`modules/home-manager/hyprland/modules/silere.nix`) renders the same set into
-`GeneratedDefaults.qml`. So the fork push, the silere-module change, and
+works until `nixos-config`'s desktop-shell module
+(`modules/home-manager/hyprland/modules/desktop-shell.nix`, options
+`local.hyprland.desktopShell.*`) renders the same set into
+`GeneratedDefaults.qml`. So the Galene push, the desktop-shell module change, and
 the re-lock have to reach the machine in the same rebuild. Never
 piecemeal.
 

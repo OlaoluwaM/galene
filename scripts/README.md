@@ -27,10 +27,10 @@ run on a private session bus, so none can claim the desktop's notification or
 tray names. A runner launched through `probe-lib.sh` also gets a system bus
 address nothing listens on, so its probe cannot reach the machine's
 NetworkManager, UPower or BlueZ; one that needs the real system bus sets
-`SILERE_PROBE_SYSTEM_BUS=1` before `_probe_private_bus` and says why. They
+`GALENE_PROBE_SYSTEM_BUS=1` before `_probe_private_bus` and says why. They
 still reach the compositor, and the startup smoke cases still see the system
 bus; this is not an entirely headless suite.
-The startup smoke case copies Silere's configuration into a private directory,
+The startup smoke case copies Galene's configuration into a private directory,
 including materializing symlink targets. Copy failures fail that check. This
 protects shell-owned settings and history from probe writes; configured external
 commands and desktop services retain their usual effects.
@@ -93,11 +93,11 @@ For notification-stack debugging, retain the temporary project copies,
 configuration, and logs with:
 
 ```sh
-SILERE_PROBE_KEEP=1 nix develop . --command bash scripts/test-notification-stack.sh
+GALENE_PROBE_KEEP=1 nix develop . --command bash scripts/test-notification-stack.sh
 ```
 
 The runner prints the retained directory at exit and still stops its child
-process. Without `SILERE_PROBE_KEEP=1`, it removes the temporary directory.
+process. Without `GALENE_PROBE_KEEP=1`, it removes the temporary directory.
 This option applies only to `test-notification-stack.sh`.
 
 ## How the probes fit together
@@ -119,7 +119,7 @@ This option applies only to `test-notification-stack.sh`.
   [check-doc-links.py](check-doc-links.py), which checks that every relative
   Markdown link reaches its file and heading, are standalone source diagnostics,
   which `ci-lint.sh` also runs. Without `python3` it skips them, except
-  under `SILERE_REQUIRE_QML_TOOLS=1` (the Nix shell sets it), where it fails.
+  under `GALENE_REQUIRE_QML_TOOLS=1` (the Nix shell sets it), where it fails.
   Run them with `python3 scripts/<name>.py` from any directory: each finds the
   repository from its own location, reports how many files it read, and fails
   when that falls below a floor the tree comfortably exceeds. They are not

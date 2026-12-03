@@ -1,6 +1,6 @@
 # Agent instructions
 
-Working rules for agents in this repository. What the fork *is* (branches,
+Working rules for agents in this repository. What Galene *is* (branches,
 upstream integration policy, the nixos-config re-lock ritual) is in
 [README.md](README.md).
 How to change the shell (new settings, new bar widgets, renames) is in
@@ -29,7 +29,7 @@ through it.
   plain terms, with `path:line`, and gloss QML terms (bindings, signals,
   singletons) the first time they come up.
 - The Nix side (`flake.nix` and the settings contract with nixos-config's
-  `silere.nix`): mentor instead of writing. Point to the files, docs, and
+  `desktop-shell.nix`): mentor instead of writing. Point to the files, docs, and
   concepts, or ask questions that lead to the approach. Write code only
   when asked to implement.
 - When a task has a small, self-contained piece the maintainer could do,
@@ -78,7 +78,7 @@ A cosmetic or documentation-only change skips the `ci-lint.sh` and
 - New behaviour can be debugged from the journal. A change that adds a
   decision, a state change or a failure path logs it, so that someone asking
   later why the shell did something can read the answer instead of
-  reproducing it. Log under the area's `silere.` category, at the level
+  reproducing it. Log under the area's `galene.` category, at the level
   [docs/debugging.md](docs/debugging.md) gives each kind of line, and add
   what the change logs to that document. Log names and ids, never a
   notification's text or other private content. A change with nothing a
@@ -93,12 +93,12 @@ A cosmetic or documentation-only change skips the `ci-lint.sh` and
 - The settings contract holds:
   `grep -c 'property' config/GeneratedDefaults.qml` equals
   `grep -c 'GeneratedDefaults\.' services/ShellSettings.qml`, and both
-  match what nixos-config's silere module renders. `ci-lint.sh` checks
+  match what nixos-config's desktop-shell module renders. `ci-lint.sh` checks
   the two files against each other by name. Adding or removing a
   settings key ties the commit to nixos-config; README.md explains the
   ordering.
 - The checked-in `config/GeneratedDefaults.qml` carries the stock
-  default values, so someone running the fork without Nix sees a stock
+  default values, so someone running Galene without Nix sees a stock
   shell. The deploying configuration swaps in its own render at build
   time. Never edit it to carry local preferences.
 
@@ -117,5 +117,5 @@ A cosmetic or documentation-only change skips the `ci-lint.sh` and
   Extend the design system that's there; don't invent one-off styles.
 - Minimalism is the design. Less is more unless specified otherwise
 - Every new QML file needs a line in its folder's `qmldir`.
-- Keep the `silere-*` layer-shell namespaces. The compositor's blur and
+- Keep the `galene-*` layer-shell namespaces. The compositor's blur and
   animation rules match those exact strings.
