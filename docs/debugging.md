@@ -6,8 +6,8 @@ The deployed shell is the user unit `silere-shell.service`, so
 `journalctl --user -u silere-shell` shows everything it prints, Qt's and
 Quickshell's own messages included. `journalctl --user -u silere-shell -g
 'silere[-.]'` keeps only the shell's own lines: each names a `silere.` category
-or starts with `silere-shell: `. The lock, network, caffeine and night light
-lines do both, so `-g silere-shell` alone finds those; the notification
+or starts with `silere-shell: `. The lock, network, caffeine, night light and
+audio lines do both, so `-g silere-shell` alone finds those; the notification
 history's lines start with `history:` or `grouping:` under their category, and
 the delivery gate's with `delivery:`. A
 line reads `INFO silere.network: silere-shell: link watcher up`: the level,
@@ -21,6 +21,7 @@ Each area logs under a category of its own:
 - `silere.network`: the VPN indicator and the kernel link watcher.
 - `silere.caffeine`: the idle inhibitor unit and its stop timer.
 - `silere.nightlight`: the sunsetr unit, its status stream and its config.
+- `silere.audio`: which apps hold the microphone, behind the mic chip.
 
 `journalctl --user -u silere-shell -g 'silere\.network'` shows one category.
 Warnings mean something failed or timed out, Info a state change someone may
@@ -174,3 +175,27 @@ row that stays blank while night light is on means the stream never
 connected: look for the reader's Debug lines, then at the sunsetr unit itself.
 A config read that fails before the daemon's first start, which is when sunsetr
 writes its config, is retried once the stream connects.
+
+## Debugging the mic chip
+
+The bar's mic chip shows while any PipeWire capture stream exists
+(`Stream/Input/Audio`), whichever app owns it and whether or not it is
+recording. An app that keeps its stream open between uses, as a call in a
+browser or chat app can, keeps the chip lit.
+
+Info shows each change in who holds the microphone: `mic in use by:` with
+each capture stream's `node.name` and PipeWire id, and `mic released` when
+the last one closes. The name is the app's own label for its stream, and the
+id matches `pw-dump`. A chip that stayed lit is explained by the last `mic in
+use by:` line before it should have gone out. While it is still lit,
+this names each stream's owner and state, with the id and name the log uses:
+
+```sh
+pw-dump | jq -c '.[] | select(.info.props."media.class"=="Stream/Input/Audio")
+  | {id, name: .info.props."node.name", app: .info.props."application.name",
+     pid: .info.props."application.process.id", state: .info.state}'
+```
+
+Claude Code's voice input records with SoX, so its stream shows as `SoX`:
+`pgrep -af 'rec -q'` finds the recorder, and its parent process is the
+Claude Code session that started it.

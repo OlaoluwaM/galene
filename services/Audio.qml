@@ -9,6 +9,13 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: root
 
+    // QML categories default to Debug; mic holder changes stay at Info.
+    // Stream names and ids only.
+    readonly property LoggingCategory log: LoggingCategory {
+        name: "silere.audio"
+        defaultLogLevel: LoggingCategory.Info
+    }
+
     readonly property real stepPct: 0.05
 
     // fires on every raise/lower, even when bumpBy() can't move the value (already
@@ -99,14 +106,25 @@ Singleton {
     // "mic in use" means an app has an open capture stream, not that a source device
     // merely exists -- PwNodeType.AudioInStream is Quickshell's own classification of a
     // PipeWire node whose media.class is Stream/Input/Audio (a stream node capturing
-    // from a source), which only exists on the graph while something is recording it
-    readonly property bool micInUse: {
+    // from a source), which exists while an app holds a capture stream open, recording or not
+    readonly property var micStreams: {
+        const out = []
         const all = Pipewire.nodes ? (Pipewire.nodes.values || []) : []
         for (let i = 0; i < all.length; i++) {
             const n = all[i]
-            if (n && (n.type & PwNodeType.AudioInStream) === PwNodeType.AudioInStream) return true
+            if (n && (n.type & PwNodeType.AudioInStream) === PwNodeType.AudioInStream) out.push(n)
         }
-        return false
+        return out
+    }
+    readonly property bool micInUse: micStreams.length > 0
+
+    // node.name is the app's own label for its stream and the id matches pw-dump, so a
+    // chip that stayed lit can be traced to whoever held the mic. A string, so the
+    // handler runs only when the set of holders changes, not on every node event
+    readonly property string micHolders: micStreams.map(n => `${n.name || "unnamed"} (${n.id})`).join(", ")
+    onMicHoldersChanged: {
+        if (root.micHolders === "") console.info(root.log, "silere-shell: mic released")
+        else console.info(root.log, "silere-shell: mic in use by:", root.micHolders)
     }
 
     // Both nodes must be bound here -- Quickshell only keeps a PwNode's properties
