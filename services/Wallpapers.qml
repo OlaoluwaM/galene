@@ -13,6 +13,12 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    // Paths, exit codes and the failing command's last stderr line: nothing else it prints
+    readonly property LoggingCategory log: LoggingCategory {
+        name: "galene.wallpaper"
+        defaultLogLevel: LoggingCategory.Info
+    }
+
     readonly property bool available: ShellSettings.wallpaperCommand.trim().length > 0
 
     readonly property string _dir: ShellSettings.wallpapersDir.trim()
@@ -126,6 +132,8 @@ Singleton {
 
     property string _pendingApplyPath: ""
     property bool _hasPendingApply: false
+    property string _applyingPath: ""
+    property string _previousLast: ""
 
     function _startApply(path: string): void {
         // the queued path re-enters here from onExited, and the command can empty between
@@ -136,7 +144,10 @@ Singleton {
             root._pendingApplyPath = ""
             return
         }
-        // immediate feedback: failures are rare and the next pick self-corrects
+        // immediate feedback; onExited puts the previous selection back if the command
+        // fails, per the contract on ShellSettings.wallpaperCommand
+        root._applyingPath = path
+        root._previousLast = ShellSettings.wallpaperLast
         ShellSettings.wallpaperLast = path
         _applyProc.exec(["sh", "-c", ShellSettings.wallpaperCommand + ' "$1"', "wallpaper-apply", path])
     }
@@ -158,13 +169,22 @@ Singleton {
         timeoutMs: 30000
         stderr: StdioCollector { id: _applyErr }
         onExited: (code) => {
-            // wallpaperLast is recorded before the command runs, so this line is the only
-            // trace a failed retint leaves; without it the palette silently stays stale
+            // the selection goes back below, so this line is the shell's only record of
+            // which pick failed and why
             // a child that exits zero on TERM would otherwise log a failure with code 0
-            if (!_applyProc.completedSuccessfully(code))
-                console.warn("galene: wallpaper command failed:",
+            if (!_applyProc.completedSuccessfully(code)) {
+                console.warn(root.log, "galene: wallpaper command failed:",
                              _applyProc.timedOut ? "timed out" : code,
                              SafeText.lastNonEmptyLine(_applyErr.text, "", 160))
+                // only while the failed pick is still the selection: a setting written
+                // since then is newer than anything this run knew about
+                if (ShellSettings.wallpaperLast === root._applyingPath) {
+                    ShellSettings.wallpaperLast = root._previousLast
+                    console.info(root.log, "galene: selection restored to",
+                                 root._previousLast || "(none)", "after", root._applyingPath, "failed")
+                }
+            }
+            root._applyingPath = ""
             if (root._hasPendingApply) {
                 const next = root._pendingApplyPath
                 root._hasPendingApply = false

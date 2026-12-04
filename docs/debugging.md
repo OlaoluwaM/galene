@@ -22,6 +22,7 @@ Each area logs under a category of its own:
 - `galene.caffeine`: the idle inhibitor unit and its stop timer.
 - `galene.nightlight`: the sunsetr unit, its status stream and its config.
 - `galene.audio`: which apps hold the microphone, behind the mic chip.
+- `galene.wallpaper`: the wallpaper picker's apply command.
 
 `journalctl --user -u desktop-shell -g 'galene\.network'` shows one category.
 Warnings mean something failed or timed out, Info a state change someone may
@@ -199,3 +200,13 @@ pw-dump | jq -c '.[] | select(.info.props."media.class"=="Stream/Input/Audio")
 Claude Code's voice input records with SoX, so its stream shows as `SoX`:
 `pgrep -af 'rec -q'` finds the recorder, and its parent process is the
 Claude Code session that started it.
+
+## Debugging the wallpaper picker
+
+A pick runs `wallpaperCommand` with the image's path, one at a time; a pick
+made while one runs waits, and only the latest waiting pick runs. The shell
+marks the picked image as the selection before the command starts. Warn shows
+a command that failed or timed out, with its exit code and the last line it
+wrote to stderr. Info shows the selection going back to the previous image
+after such a failure, with both paths, so the picker never highlights an image
+that is not on the desktop. Nothing is logged for a pick that succeeds.

@@ -74,7 +74,9 @@ Singleton {
     // this, and the Nix side declares "" or a real path to a keybindings JSON file
     property string keybindsFile:        GeneratedDefaults.keybindsFile
     // packaging-only, same contract as recordingStopCommand above: only the packaging knows
-    // how to apply a wallpaper, so the deployment declares the command the picker shells out to
+    // how to apply a wallpaper, so the deployment declares the command the picker shells out to.
+    // It gets the image's path, and a run that exits non-zero must leave the previous
+    // wallpaper up: the picker puts its selection back to match (Wallpapers.qml)
     property string wallpaperCommand:    GeneratedDefaults.wallpaperCommand
     // packaging-only, same contract as wallpaperCommand above: no settings page exposes
     // this, and the Nix side declares "" or a real wallpaper directory path

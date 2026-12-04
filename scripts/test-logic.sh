@@ -82,6 +82,7 @@ bash scripts/test-power-profile-recovery.sh
 bash scripts/test-brightness-write.sh
 bash scripts/test-nightlight.sh
 bash scripts/test-caffeine.sh
+bash scripts/test-wallpaper-apply.sh
 bash scripts/test-network-links.sh
 bash scripts/test-audio-switch.sh
 bash scripts/test-notification-disk.sh
