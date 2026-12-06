@@ -250,9 +250,12 @@ Singleton {
     }
 
     function resetBarWidgets(): void {
-        root.setBarWidgetLayout(_defaults.barWidgetOrderLeft,
-            _defaults.barWidgetOrderCenter,
-            _defaults.barWidgetOrderRight)
+        // the defaults as stored, not setBarWidgetLayout's completed form: modified tracking
+        // compares each key against _defaults, so a default that leaves a widget out would
+        // read as a change no reset can clear
+        root.barWidgetOrderLeft = _defaults.barWidgetOrderLeft
+        root.barWidgetOrderCenter = _defaults.barWidgetOrderCenter
+        root.barWidgetOrderRight = _defaults.barWidgetOrderRight
         for (const key in root.barWidgetMeta) {
             const setting = root.barWidgetMeta[key].setting
             if (setting.length > 0) root[setting] = _defaults[setting]
@@ -740,7 +743,7 @@ Singleton {
                         && k !== "barWidgetOrderCenter" && k !== "barWidgetOrderRight")
                     root[k] = _defaults[k]
             }
-            // the order keys go through the normalising setter, not a raw assignment
+            // the order keys and the widget toggles reset in one place, the Widgets page's own
             root.resetBarWidgets()
         })
         root._recountModified()

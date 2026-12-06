@@ -4070,10 +4070,18 @@ ShellRoot {
         const secondsWas = ShellSettings.showSeconds
         ShellSettings.dndPreset = presetWas === 30 ? 60 : 30
         ShellSettings.showSeconds = !ShellSettings._defaults.showSeconds
+        ShellSettings.setBarWidgetLayout(ShellSettings.barWidgetOrderLeftKeys,
+            ShellSettings.barWidgetOrderCenterKeys,
+            ShellSettings.barWidgetOrderRightKeys.slice().reverse())
         ShellSettings.resetToDefaults()
         root._check(ShellSettings.dndPreset !== ShellSettings._defaults.dndPreset
                 && ShellSettings.showSeconds === ShellSettings._defaults.showSeconds,
             "restoring settings keeps a choice that no settings page owns")
+        // the stock order leaves widgets out, so a reset that stored the completed order
+        // would leave that key counted as changed
+        root._check(ShellSettings.modifiedCount === 0 && !ShellSettings.barWidgetsModified
+                && ShellSettings.barWidgetOrderRight === ShellSettings._defaults.barWidgetOrderRight,
+            "restoring settings leaves no page key counted as changed")
         ShellSettings.dndPreset = presetWas
         ShellSettings.showSeconds = secondsWas
         root._runPaletteTransitionChecks()
