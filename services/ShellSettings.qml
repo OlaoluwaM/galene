@@ -348,6 +348,13 @@ Singleton {
     property bool   wsIconMono:          true
     property string wsActiveMarker:      "gem"
 
+    // QML categories default to Debug; a restore and its refusal stay at Info and Warn.
+    // Key names and the backup's file name only: never a setting's value
+    readonly property LoggingCategory log: LoggingCategory {
+        name: "galene.settings"
+        defaultLogLevel: LoggingCategory.Info
+    }
+
     property bool _loaded: false
     property string _readError: ""
     property string _writeError: ""
@@ -728,11 +735,16 @@ Singleton {
         // Capture the values visible in the UI, including changes still inside
         // PersistedFile's debounce window, rather than the older disk echo.
         // Stamped: a fixed name let a second reset overwrite the backup of the first.
-        if (!root._backupSettingsText(
-                "pre-reset-" + root._backupStamp(), root._serialize())) {
+        const tag = "pre-reset-" + root._backupStamp()
+        if (!root._backupSettingsText(tag, root._serialize())) {
             root._backupError = "Could not back up settings. Defaults were not restored."
+            console.warn(root.log, "galene: restore defaults refused: the backup could not be written")
             return
         }
+        // read before the batch: _serialize has just rebuilt the set, and each key drops out of it as it resets
+        const restored = []
+        for (const key in root._modifiedKeys)
+            if (root._sectionOf[key] !== "-") restored.push(key)
         ConfigStore.pruneBackups()
         root.batch(function() {
             for (let i = 0; i < _schema.length; i++) {
@@ -747,6 +759,12 @@ Singleton {
             root.resetBarWidgets()
         })
         root._recountModified()
+        // a read-only run backs nothing up, and neither it nor a file that failed to load is written to,
+        // so the line must not read as if the restore reached the disk
+        console.info(root.log, "galene: defaults restored for "
+            + (restored.length > 0 ? restored.sort().join(", ") : "no keys")
+            + (ConfigStore.readOnly ? "" : "; backup settings." + tag + ".bak.json")
+            + (ConfigStore.readOnly || !_store.writeAllowed ? "; not saved" : ""))
     }
 
     function _sameValue(a, b): bool {

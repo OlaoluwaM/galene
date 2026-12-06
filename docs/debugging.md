@@ -6,8 +6,8 @@ The deployed shell is the user unit `desktop-shell.service`, so
 `journalctl --user -u desktop-shell` shows everything it prints, Qt's and
 Quickshell's own messages included. `journalctl --user -u desktop-shell -g
 'galene[-:.]'` keeps only the shell's own lines: each names a `galene.` category
-or starts with `galene: `. The lock, network, caffeine, night light and
-audio lines do both, so `-g 'galene: '` alone finds those; the notification
+or starts with `galene: `. The lock, network, caffeine, night light, audio
+and settings lines do both, so `-g 'galene: '` alone finds those; the notification
 history's lines start with `history:` or `grouping:` under their category, and
 the delivery gate's with `delivery:`. A
 line reads `INFO galene.network: galene: link watcher up`: the level,
@@ -23,6 +23,7 @@ Each area logs under a category of its own:
 - `galene.nightlight`: the sunsetr unit, its status stream and its config.
 - `galene.audio`: which apps hold the microphone, behind the mic chip.
 - `galene.wallpaper`: the wallpaper picker's apply command.
+- `galene.settings`: the settings menu's Restore defaults.
 
 `journalctl --user -u desktop-shell -g 'galene\.network'` shows one category.
 Warnings mean something failed or timed out, Info a state change someone may
@@ -210,3 +211,17 @@ a command that failed or timed out, with its exit code and the last line it
 wrote to stderr. Info shows the selection going back to the previous image
 after such a failure, with both paths, so the picker never highlights an image
 that is not on the desktop. Nothing is logged for a pick that succeeds.
+
+## Debugging settings
+
+Restore defaults in the settings menu backs the settings up, then puts every
+key that has a settings page back to its default. Info shows each restore: the
+keys it changed, by name, and the backup file it wrote in the config
+directory. Warn shows a restore that was refused because the backup could not
+be written, in which case no key changes. A restore that held in memory only
+ends its line with `not saved`: that is one made while `settings.json` could
+not be read or parsed, or in a read-only run, which writes no backup and names
+none. Values are never logged.
+
+A `settings.json` that fails to parse, save or back up logs a `galene: `
+warning outside the category.
