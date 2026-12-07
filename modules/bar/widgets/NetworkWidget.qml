@@ -76,6 +76,9 @@ StatusActionPill {
     // the fan's weight sits in its wide top arc, so ink-centred it still reads high
     // beside the label's capitals; measured about 1px at 1.6x
     glyphAlignNudge: 1
+    // a px under the other status pills: at a shared size the fan's wide arc carries
+    // nearly twice the ink of a narrow rune like Bluetooth's, so it read oversized
+    glyphPixelSize: Settings.iconSize
     // the fan's top arc spans the whole icon cell, so the name needs more room than a narrow rune
     glyphGap: Metrics.pillGapFor(root.compact) + 2
     maxTextWidth:   compact ? 150 : 260
