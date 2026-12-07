@@ -74,8 +74,10 @@ StatusActionPill {
     // full-strength wifi: the widest ink in this widget's glyph family
     glyphAlignReference: "󰤨"
     // the fan's weight sits in its wide top arc, so ink-centred it still reads high
-    // beside the label's capitals; measured about 1px at 1.6x
-    glyphAlignNudge: 1
+    // beside the label's capitals; at this glyph size the rounded ink shift already
+    // drops it that px, and the +1 this used to carry sat it 1.7px under the divider
+    // line (measured at 1.6x)
+    glyphAlignNudge: 0
     // a px under the other status pills: at a shared size the fan's wide arc carries
     // nearly twice the ink of a narrow rune like Bluetooth's, so it read oversized
     glyphPixelSize: Settings.iconSize
