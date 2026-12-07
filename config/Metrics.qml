@@ -64,6 +64,9 @@ Singleton {
     // so a wide wifi fan and a tall bluetooth rune fill the same square; 10.5 keeps the bar
     // near the overall size its old hand-set 12-14px glyphs gave it
     readonly property real glyphKeyline: 10.5 * ShellSettings.uiScale
+    // the media card's transport row: its buttons frame each glyph, so it sits smaller
+    // than the bar's bare glyphs
+    readonly property real mediaGlyphKeyline: 8.5 * ShellSettings.uiScale
     // one slot for every keyline-sized glyph, so every glyph box beside a divider is the same
     // width (the ink inside still sits where each glyph's advance puts it)
     readonly property int glyphCell: Math.ceil(glyphKeyline * 1.4)
@@ -72,9 +75,13 @@ Singleton {
     // ink's share of that box (0.55 is neutral): at one keyline a solid battery reads heavier
     // than an outline rune, so solid shapes come down and thin ones go up, gently
     function glyphSizeFor(inkW: real, inkH: real, fill: real): int {
+        return glyphSizeAt(glyphKeyline, inkW, inkH, fill)
+    }
+    // the same rule against another surface's keyline (the media card's transport row)
+    function glyphSizeAt(keyline: real, inkW: real, inkH: real, fill: real): int {
         const side = Math.max(inkW, inkH)
-        if (side <= 0) return Settings.iconSize + 2
-        return Math.max(1, Math.round(glyphKeyline / side * Math.pow(Math.max(0.05, fill) / 0.55, -0.25)))
+        if (side <= 0 || keyline <= 0) return Settings.iconSize + 2
+        return Math.max(1, Math.round(keyline / side * Math.pow(Math.max(0.05, fill) / 0.55, -0.25)))
     }
 
     // the bar's glyph sizing lives here and in Pill, which has no singleton of its own to

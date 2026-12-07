@@ -8,6 +8,7 @@ Item {
     property string glyph:     ""
     property string accessibleName: ""
     property bool   available: false
+    property int    glyphPixelSize: Settings.fontSize + 8
     readonly property bool interactive: root.enabled && root.available
 
     signal triggered()
@@ -93,7 +94,7 @@ Item {
         anchors.verticalCenterOffset: Math.round(root._glyphInkShift)
         text: root.glyph
         color: _hover.hovered ? Theme.withAlpha(Theme.text, 0.85) : Theme.withAlpha(Theme.text, 0.45)
-        font.pixelSize: Settings.fontSize + 8
+        font.pixelSize: root.glyphPixelSize
         ColorFade on color {}
     }
 }

@@ -569,10 +569,30 @@ ClippingRectangle {
         }
         spacing: 24
 
+        // the transport glyphs share one keyline (the bar's rule against the card's own
+        // size), measured at a fixed px since the sizes are computed from these boxes
+        TextMetrics {
+            id: _skipInkProbe
+            font.family:    Settings.font
+            font.pixelSize: 100
+            text:           "󰒮"
+        }
+        TextMetrics {
+            id: _playInkProbe
+            font.family:    Settings.font
+            font.pixelSize: 100
+            text:           "󰐊"
+        }
+        // prev and next are mirror images, so one probe and one fill serve both
+        readonly property int _skipGlyphSize: Metrics.glyphSizeAt(Metrics.mediaGlyphKeyline,
+            _skipInkProbe.tightBoundingRect.width / 100,
+            _skipInkProbe.tightBoundingRect.height / 100, 0.52)
+
         MediaButton {
             glyph: "󰒮"
             accessibleName: "Previous track"
             glyphAlignReference: "󰒮"
+            glyphPixelSize: _controlsRow._skipGlyphSize
             available: Media.canGoPrevious
             onTriggered: Media.previous()
         }
@@ -630,7 +650,7 @@ ClippingRectangle {
             // ~1px low live after ink-centering (1.5 physical at 1.60 scale) -- the same
             // tightBoundingRect lie the bar's bluetooth/battery/volume pills needed a
             // nudge for. Skip glyphs measured dead even; only this pair lies.
-            readonly property int _playAlignNudge: -1
+            readonly property int _playAlignNudge: 0
             // horizontal counterpart, per state: the play triangle's ink lies 1.5
             // physical px left inside its advance (measured against the container),
             // while the pause bars are symmetric -- so only the triangle gets the trim
@@ -650,7 +670,11 @@ ClippingRectangle {
                 property bool _ready: false
                 text: shown
                 color: _playH.hovered ? Theme.text : Theme.withAlpha(Theme.text, 0.8)
-                font.pixelSize: Settings.fontSize + 10
+                // on the skip glyphs' keyline: at a flat +2px over them the pair carried 30% more
+                // ink and read oversized. Play's fill, measured like a bar Pill's glyphFill
+                font.pixelSize: Metrics.glyphSizeAt(Metrics.mediaGlyphKeyline,
+                    _playInkProbe.tightBoundingRect.width / 100,
+                    _playInkProbe.tightBoundingRect.height / 100, 0.50)
                 ColorFade on color {}
 
                 Component.onCompleted: { shown = target; _ready = true }
@@ -671,6 +695,7 @@ ClippingRectangle {
             glyph: "󰒭"
             accessibleName: "Next track"
             glyphAlignReference: "󰒭"
+            glyphPixelSize: _controlsRow._skipGlyphSize
             available: Media.canGoNext
             onTriggered: Media.next()
         }
