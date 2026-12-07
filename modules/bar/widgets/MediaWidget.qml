@@ -109,8 +109,17 @@ Item {
             id: _playIconSlot
             anchors.verticalCenter: parent.verticalCenter
             visible: root._helperEnabled
-            width: root._helperEnabled ? 14 : 0
+            width: root._helperEnabled ? Metrics.glyphCell : 0
             height: 16
+
+            // the bar's keyline rule, as Pill applies it; play is the reference so the
+            // play/pause swap keeps one size. fill 0.50 is measured like a Pill's glyphFill
+            TextMetrics {
+                id: _playInkProbe
+                font.family:    Settings.font
+                font.pixelSize: 100
+                text:           "󰐊"
+            }
 
             ShellText {
                 id: _playIcon
@@ -119,7 +128,8 @@ Item {
                 color: Media.playing
                     ? Theme.withAlpha(Theme.accent, 0.92)
                     : Theme.withAlpha(Theme.subtext, 0.72)
-                font.pixelSize: Settings.iconSize + 1
+                font.pixelSize: Metrics.glyphSizeFor(_playInkProbe.tightBoundingRect.width / 100,
+                                                     _playInkProbe.tightBoundingRect.height / 100, 0.50)
                 scale: Media.playing ? 1.0 : 0.92
                 ColorFade on color {}
                 MotionBehavior on scale {NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }

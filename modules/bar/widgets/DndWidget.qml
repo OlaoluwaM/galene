@@ -20,6 +20,9 @@ StatusActionPill {
     glyph: "󰂛"
     // single-state widget, so the reference is the glyph itself
     glyphAlignReference: "󰂛"
+    glyphFill: 0.47
+    // the slashed bell measured 0.9px under the divider line at its keyline size (1.6x)
+    glyphAlignNudge: -1
 
     text: !expanded ? ""
         : Notifications.dndRemainingMinutes >= 0

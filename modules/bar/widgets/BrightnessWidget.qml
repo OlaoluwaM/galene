@@ -19,6 +19,7 @@ Pill {
         ? "Brightness " + Brightness.label : "Brightness unavailable"
     // full sun: the dimmer states shrink their rays symmetrically
     glyphAlignReference: "󰃠"
+    glyphFill: 0.46
     glyphColor:      canControl ? Theme.text : Theme.subtext
     reserveText: "100%"
     text:        (ShellSettings.valuesOnHover && !expanded) ? ""

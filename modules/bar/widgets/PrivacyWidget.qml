@@ -37,7 +37,7 @@ Pill {
     // Fixed per the glyphAlignReference doctrine: the reference is a stamp anchor,
     // not a mirror of current state, so it stays on the unmuted glyph the two share.
     glyphAlignReference: "󰍬"
-    glyphPixelSize: Settings.iconSize + 1
+    glyphFill: 0.41
     glyphColor: Theme.warning
     textColor: Theme.warning
     text: expanded ? (Audio.sourceMuted ? "Mic muted" : "Mic in use") : ""

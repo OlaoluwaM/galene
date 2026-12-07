@@ -17,6 +17,7 @@ StatusActionPill {
     glyph: "󰀝"
     // single-state widget, so the reference is the glyph itself
     glyphAlignReference: "󰀝"
+    glyphFill: 0.40
 
     text: !expanded ? "" : "Airplane Mode"
 

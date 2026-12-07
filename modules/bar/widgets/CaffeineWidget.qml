@@ -29,6 +29,7 @@ StatusActionPill {
     glyph: "󰅶"
     // single-state widget, so the reference is the glyph itself
     glyphAlignReference: "󰅶"
+    glyphFill: 0.68
 
     // a timed run's hover label is its countdown, same as the DND pill's; an
     // untimed run keeps the plain name, and a foreign inhibitor keeps its own

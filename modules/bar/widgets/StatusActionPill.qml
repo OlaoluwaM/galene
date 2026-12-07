@@ -18,7 +18,6 @@ Pill {
     MotionBehavior on opacity {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
     MotionBehavior on scale   {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutQuart } }
 
-    glyphPixelSize: Settings.iconSize + 1
     glyphColor:     Theme.accent
     textColor:      Theme.text
     interactive:    show && !busy

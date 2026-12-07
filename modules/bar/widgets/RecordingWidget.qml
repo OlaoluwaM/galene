@@ -41,6 +41,7 @@ StatusActionPill {
     accessibleName: "Recording, " + root._elapsedLabel
     glyph: "󰑊"
     glyphAlignReference: "󰑊"
+    glyphFill: 0.78
     // Theme.error, not a private red: it's the same tier the vitals' critical chips and
     // Battery.critical ride, and a live recording is exactly that class of signal
     glyphColor: Theme.error

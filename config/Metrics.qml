@@ -60,6 +60,30 @@ Singleton {
     // fixed icon cell: Nerd glyph ink spans 0.64-1.08x the px size, so a natural-width slot shoves the row on every glyph swap
     function iconCellFor(pixelSize: int): int { return Math.ceil(pixelSize * 1.1) }
 
+    // bar glyphs size to one keyline: each reference glyph's longer ink side lands on this,
+    // so a wide wifi fan and a tall bluetooth rune fill the same square; 10.5 keeps the bar
+    // near the overall size its old hand-set 12-14px glyphs gave it
+    readonly property real glyphKeyline: 10.5 * ShellSettings.uiScale
+    // one slot for every keyline-sized glyph, so every glyph box beside a divider is the same
+    // width (the ink inside still sits where each glyph's advance puts it)
+    readonly property int glyphCell: Math.ceil(glyphKeyline * 1.4)
+
+    // inkW and inkH are the reference glyph's ink box as fractions of its px size. fill is the
+    // ink's share of that box (0.55 is neutral): at one keyline a solid battery reads heavier
+    // than an outline rune, so solid shapes come down and thin ones go up, gently
+    function glyphSizeFor(inkW: real, inkH: real, fill: real): int {
+        const side = Math.max(inkW, inkH)
+        if (side <= 0) return Settings.iconSize + 2
+        return Math.max(1, Math.round(glyphKeyline / side * Math.pow(Math.max(0.05, fill) / 0.55, -0.25)))
+    }
+
+    // the bar's glyph sizing lives here and in Pill, which has no singleton of its own to
+    // hold a category. QML categories default to Debug; the size lines stay at Debug.
+    readonly property LoggingCategory log: LoggingCategory {
+        name: "galene.bar"
+        defaultLogLevel: LoggingCategory.Info
+    }
+
     // one height for every bar capsule, focus ring and workspace cell, on the menu rows' grid
     readonly property int barRowHeight: rowHeightFor(24)
 

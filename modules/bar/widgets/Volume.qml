@@ -21,7 +21,7 @@ Pill {
           + Math.round(Audio.effectiveVolume * 100) + "%"
     // loudest state: quieter variants keep the speaker body's alignment
     glyphAlignReference: "󰕾"
-    glyphAlignNudge: -1
+    glyphFill: 0.43
     glyphColor: Audio.muted ? Theme.subtext : Theme.text
     textColor:  Theme.subtext
     interactive: Audio.ready

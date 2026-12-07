@@ -6,8 +6,8 @@ The deployed shell is the user unit `desktop-shell.service`, so
 `journalctl --user -u desktop-shell` shows everything it prints, Qt's and
 Quickshell's own messages included. `journalctl --user -u desktop-shell -g
 'galene[-:.]'` keeps only the shell's own lines: each names a `galene.` category
-or starts with `galene: `. The lock, network, caffeine, night light, audio
-and settings lines do both, so `-g 'galene: '` alone finds those; the notification
+or starts with `galene: `. The lock, network, caffeine, night light, audio,
+settings and bar lines do both, so `-g 'galene: '` alone finds those; the notification
 history's lines start with `history:` or `grouping:` under their category, and
 the delivery gate's with `delivery:`. A
 line reads `INFO galene.network: galene: link watcher up`: the level,
@@ -24,6 +24,9 @@ Each area logs under a category of its own:
 - `galene.audio`: which apps hold the microphone, behind the mic chip.
 - `galene.wallpaper`: the wallpaper picker's apply command.
 - `galene.settings`: the settings menu's Restore defaults.
+- `galene.bar`: at Debug, each bar glyph's measured ink and the size the
+  keyline rule gave it. Odd ink here means the wrong fallback font is
+  drawing the icons.
 
 `journalctl --user -u desktop-shell -g 'galene\.network'` shows one category.
 Warnings mean something failed or timed out, Info a state change someone may

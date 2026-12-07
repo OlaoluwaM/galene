@@ -28,11 +28,12 @@ Pill {
     }
     // full battery: every level and charging variant shares its outline
     glyphAlignReference: "󰁹"
+    // the median of its ten levels' fills (0.54 nearly empty, 0.94 full): sized for the
+    // solid full glyph alone, it drew a size small for every level below it
+    glyphFill: 0.72
+    // at that size the metric shift leaves it 0.6px under the divider line (measured at
+    // 1.6x; every level and charging variant shares this ink centre)
     glyphAlignNudge: -1
-    // no size override: the whole status cluster renders at StatusActionPill's
-    // baseline. The old +3 bump made this the largest ink in the row (battery
-    // glyphs are tall, 0.84x vs the tray grid's 0.68x); the cluster was
-    // normalized down to its smallest member rather than bumping the rest up.
     glyphColor:     _iconColor
     textColor:      _iconColor
     animateGlyph:   false
