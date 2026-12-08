@@ -68,13 +68,13 @@ PanelWindow {
                 // block without going chunky
                 readonly property int cardH: ShellSettings.osdMatchBar ? Math.max(40, ShellSettings.barHeight) : 46
                 readonly property int chromeW: hasBar ? 200 : 94
-                // the percent readout counts digits up and down -- size the card for the
-                // widest steady label ("100%"/"Muted") so it doesn't breathe at the rails;
-                // a transient device-name label may still widen it, that's deliberate
-                readonly property int cardW: Math.max(224, Math.min(440, chromeW + Math.max(
-                    Math.ceil(_labelMetrics.advanceWidth),
-                    Math.ceil(_maxPctMetrics.advanceWidth),
-                    Math.ceil(tm.advanceWidth)) + 2))
+                // a level card is as wide as its content, so the gaps either side of the track
+                // and the padding at both ends hold at every value. A card sized for the widest
+                // label ("Muted") strands a short readout at its far edge, well clear of the
+                // track. The price is a card that resizes whenever the label's width changes.
+                // An alert keeps a floor, so a short message still reads as a card
+                readonly property int cardW: Math.max(hasBar ? 0 : 224,
+                    Math.min(440, chromeW + Math.ceil(_labelMetrics.advanceWidth) + 2))
                 readonly property real cardRadius: ShellSettings.osdMatchBar
                     ? Math.min(ShellSettings.barRadius, cardH / 4)
                     : Math.min(Theme.radiusPanel, cardH / 4)
@@ -96,13 +96,6 @@ PanelWindow {
                     font.family:    Settings.font
                     font.pixelSize: Settings.fontSize
                     text: card.label
-                }
-
-                TextMetrics {
-                    id: _maxPctMetrics
-                    font.family:    Settings.font
-                    font.pixelSize: Settings.fontSize
-                    text: "100%"
                 }
 
                 states: [
@@ -137,13 +130,16 @@ PanelWindow {
                     }
                 ]
 
+                // the level fill's own duration, so a step that adds a digit moves the fill
+                // and the outline together
                 MotionBehavior on width {
-                    NumberAnimation { duration: Motion.ms(80); easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic }
                 }
 
                 Item {
                     id: cardWrap
-                    width: card.cardW
+                    // the animated width, not cardW: the outline eases to a new label's width
+                    width: card.width
                     height: card.cardH
                     anchors.horizontalCenter: parent.horizontalCenter
                     opacity: card._op
@@ -167,6 +163,10 @@ PanelWindow {
                         // this layer sits in the compositor's blur rule; alert cards stay on
                         // opaque surface deliberately — a warning shouldn't dissolve into the wallpaper
                         color: card.hasBar ? Theme.popup : Theme.surface
+                        // only while the outline eases outward: a label takes its new width at
+                        // once, and one that outgrows the end padding (a device name replacing
+                        // a percent) would lie on the wallpaper until the outline reached it
+                        clip: card.width < card.cardW
 
                         readonly property color _outlineColor: !card.hasBar
                             ? Theme.withAlpha(card.fillColor, 0.55)
@@ -182,7 +182,13 @@ PanelWindow {
                         }
 
                         Row {
-                            anchors.centerIn: parent
+                            // placed from the width the card is heading for, not the easing
+                            // one: the icon and track then hold their distance from the left
+                            // edge and move with it, where a row centred on the easing width
+                            // would take its whole shift in the first frame. Floored, as an
+                            // anchored centre is, so an odd difference lands where it always did
+                            x: Math.floor((card.cardW - width) / 2)
+                            anchors.verticalCenter: parent.verticalCenter
                             spacing: 10
 
                             ShellIcon {
@@ -226,17 +232,9 @@ PanelWindow {
                                 }
                             }
 
-                            TextMetrics {
-                                id: tm
-                                font.family:    Settings.font
-                                font.pixelSize: Settings.fontSize
-                                text: "Muted"
-                            }
-
                             ShellText {
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: Math.max(Math.ceil(tm.advanceWidth),
-                                    Math.min(Math.ceil(_labelMetrics.advanceWidth), card.cardW - card.chromeW)) + 2
+                                width: Math.min(Math.ceil(_labelMetrics.advanceWidth), card.cardW - card.chromeW) + 2
                                 horizontalAlignment: Text.AlignRight
                                 elide:          Text.ElideRight
                                 text:           card.label
