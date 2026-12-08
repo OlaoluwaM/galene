@@ -108,10 +108,14 @@ MenuRow {
         anchors.leftMargin:     10
         anchors.right:          _rightSlot.left
         anchors.rightMargin:    10
-        anchors.verticalCenter: parent.verticalCenter
+        // A label on its own centres on the row by its ink. With a status under it the two
+        // centre as a block, on the whole pixel an anchor would give them.
+        y: root.status.length > 0 ? Math.round(parent.height / 2) - Math.round(height / 2)
+                                  : parent.height / 2 - _labelText.inkCentre
         spacing: 1
 
         ShellText {
+            id: _labelText
             width:          parent.width
             text:           root.label
             color:          root.active ? Theme.text : Theme.withAlpha(Theme.text, 0.85)
@@ -172,7 +176,11 @@ MenuRow {
             id: _valText
             visible: !root.showSwitch && !root.valueIsGlyph && root.valueText.length > 0
             anchors.right:          parent.right
-            anchors.verticalCenter: parent.verticalCenter
+            // a size smaller than the label, so it stands on the label's baseline: two sizes
+            // centred on each other put their feet on different lines. Beside a label with a
+            // status under it there is no one line to share, and it centres by its ink.
+            y: root.status.length > 0 ? parent.height / 2 - inkCentre
+                                      : _textCol.y + _labelText.baselineOffset - baselineOffset
             width:          _rightSlot._ctrlW
             horizontalAlignment: Text.AlignRight
             elide:          Text.ElideRight
