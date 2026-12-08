@@ -98,7 +98,7 @@ Rectangle {
     }
     TapHandler { id: _tap; enabled: root._interactive; onTapped: root.request() }
 
-    // the same ink-centering doctrine as Pill, but onto the label's capitals rather than the
+    // the glyph's ink goes onto the label's capitals rather than the centre of the
     // box: the glyph's line is taller than the label's, with a lower baseline, so
     // centering the two line boxes leaves the icon sitting under the word beside it.
     // The current glyph is its own reference: it is fixed per button and never trades

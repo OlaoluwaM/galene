@@ -5,6 +5,7 @@ import Quickshell
 import "config"
 import "services"
 import "modules/common"
+import "modules/menu/controls"
 
 // A pill's glyph and text hold their place: the glyph sits on the pill's centre line and
 // stays there when the text shows, and the text sits on the line a plainly centred label
@@ -15,7 +16,8 @@ import "modules/common"
 // the icon face's bare line, so the probe also holds the pill to that line. The padding
 // half of that check has teeth only where the icon face is installed; without it the
 // text font draws the icons and no line is padded. The summary line names the face the
-// icons were measured in.
+// icons were measured in. The media card's skip buttons centre a glyph the same way and
+// are held to the same line.
 ShellRoot {
     id: root
 
@@ -73,6 +75,17 @@ ShellRoot {
             root.check(textY === line.y, where + ": the text sits on the clock's line ("
                 + textY + ", clock " + line.y + ")")
         }
+        for (const button of [skip, skipOddOut]) {
+            const where = at + " skip button glyph " + button.glyphPixelSize + "px"
+            const glyph = root.find(button, button.glyph)
+            root.check(!!glyph, where + ": the glyph is laid out")
+            if (!glyph) continue
+            root.check(glyph.bareLine && glyph.topPadding === 0 && glyph.bottomPadding === 0,
+                where + ": the glyph takes the icon face's bare line")
+            const centre = glyph.mapToItem(button, 0, 0).y + glyph.height / 2
+            root.check(centre === button.height / 2, where + ": the glyph's line centres on the button ("
+                + centre + ", centre " + button.height / 2 + ")")
+        }
     }
 
     FloatingWindow {
@@ -95,6 +108,18 @@ ShellRoot {
                     glyphFill: spec[1]
                     text: index % 2 === 1 ? root.label : ""
                 }
+            }
+            // two sizes a pixel apart, so one of them is odd at every scale: the odd glyph
+            // centres on a half pixel, which a rounded y would miss
+            Item {
+                width: 80
+                height: 44
+                MediaButton { id: skip; glyph: "\u{F04AE}" }
+            }
+            Item {
+                width: 80
+                height: 44
+                MediaButton { id: skipOddOut; glyph: "\u{F04AE}"; glyphPixelSize: skip.glyphPixelSize - 1 }
             }
             Item {
                 width: 80
