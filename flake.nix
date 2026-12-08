@@ -38,8 +38,12 @@
           pkgs = nixpkgs.legacyPackages.${system};
           quickshellPackage = quickshell.packages.${system}.default;
           jetbrainsMonoNerdFont = pkgs.nerd-fonts.jetbrains-mono;
+          symbolsNerdFont = pkgs.nerd-fonts.symbols-only;
           fontsConf = pkgs.makeFontsConf {
-            fontDirectories = [ jetbrainsMonoNerdFont ];
+            fontDirectories = [
+              jetbrainsMonoNerdFont
+              symbolsNerdFont
+            ];
           };
           qmlImportPath = "${quickshellPackage}/lib/qt-6/qml:${pkgs.qt6.qtdeclarative}/lib/qt-6/qml";
         in
@@ -50,6 +54,7 @@
               qt6.qtdeclarative # qmllint and qmlcachegen for the headless type-check
               fontconfig # fc-match validates layout text metrics
               jetbrainsMonoNerdFont # the shell's default UI font
+              symbolsNerdFont # the face every icon draws in; without it the checks measure icons in the UI font
               hyprland # hyprctl — scripts/check.sh probes it
               sunsetr # NightLight.qml's daemon; scripts/check.sh probes for it
               matugen # regenerate the palette JSON while testing theming
