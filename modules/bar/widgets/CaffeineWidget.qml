@@ -28,7 +28,7 @@ StatusActionPill {
         : Caffeine.inhibitorLabel
     glyph: "󰅶"
     // single-state widget, so the reference is the glyph itself
-    glyphAlignReference: "󰅶"
+    glyphSizeReference: "󰅶"
     glyphFill: 0.68
 
     // a timed run's hover label is its countdown, same as the DND pill's; an

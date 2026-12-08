@@ -85,7 +85,7 @@ ShellRoot {
                     readonly property int extra: index % 4 >= 2 ? 1 : 0
                     height: Metrics.barRowHeight + extra
                     glyph: spec[0]
-                    glyphAlignReference: spec[0]
+                    glyphSizeReference: spec[0]
                     glyphFill: spec[1]
                     text: index % 2 === 1 ? root.label : ""
                 }

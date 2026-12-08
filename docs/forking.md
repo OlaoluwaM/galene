@@ -37,7 +37,7 @@ only when running, as `X is not a type` — that one confuses everybody once.
    widget is a `Pill` exposing `show`, and `BarZone` reads that. A widget may also
    expose `layoutVisible`, which `BarZone` reads in place of `show` to decide whether
    the widget takes room in its zone, and `contentVisible`, which decides where the
-   zone's dividers go. Its glyph's size comes from `glyphAlignReference` and
+   zone's dividers go. Its glyph's size comes from `glyphSizeReference` and
    `glyphFill`: `Pill`'s comments on those say how to pick and measure them. Its
    vertical position needs nothing: Symbols Nerd Font centres each glyph's ink on
    its own line, and `Pill` centres that line.

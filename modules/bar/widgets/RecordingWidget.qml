@@ -40,7 +40,7 @@ StatusActionPill {
     // the bare timer text says nothing about what is being timed
     accessibleName: "Recording, " + root._elapsedLabel
     glyph: "󰑊"
-    glyphAlignReference: "󰑊"
+    glyphSizeReference: "󰑊"
     glyphFill: 0.78
     // Theme.error, not a private red: it's the same tier the vitals' critical chips and
     // Battery.critical ride, and a live recording is exactly that class of signal

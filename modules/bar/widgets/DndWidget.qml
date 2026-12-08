@@ -19,7 +19,7 @@ StatusActionPill {
         : "Do Not Disturb on"
     glyph: "󰂛"
     // single-state widget, so the reference is the glyph itself
-    glyphAlignReference: "󰂛"
+    glyphSizeReference: "󰂛"
     glyphFill: 0.47
 
     text: !expanded ? ""

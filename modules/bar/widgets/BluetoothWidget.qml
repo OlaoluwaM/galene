@@ -15,7 +15,7 @@ StatusActionPill {
     // same three-state iconography HomePage's Bluetooth row already established: off, idle-on, actively connected
     glyph:      !Bluetooth.enabled ? "󰂲" : (_connected ? "󰂱" : "󰂯")
     // the bare rune: the family's other states only add ink around it
-    glyphAlignReference: "󰂯"
+    glyphSizeReference: "󰂯"
     glyphFill: 0.41
     glyphColor: Bluetooth.enabled && _connected ? Theme.text : Theme.subtext
     textColor:  Theme.subtext

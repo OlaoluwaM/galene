@@ -22,7 +22,7 @@ Item {
     property bool   animateText: false
     // a widget that names its reference glyph is sized to the bar's keyline from that glyph's
     // measured ink (Metrics.glyphSizeFor); one without keeps the old flat size
-    property int    glyphPixelSize: glyphAlignReference.length > 0 && _glyphInkProbe.tightBoundingRect.height > 0
+    property int    glyphPixelSize: glyphSizeReference.length > 0 && _glyphInkProbe.tightBoundingRect.height > 0
         ? Metrics.glyphSizeFor(_glyphInkProbe.tightBoundingRect.width / 100,
                                _glyphInkProbe.tightBoundingRect.height / 100, glyphFill)
         : Settings.iconSize + 2
@@ -35,7 +35,7 @@ Item {
     // fixed per widget on purpose: sizing against the CURRENT glyph would make
     // families whose states shed ink (wifi tiers, battery levels) change size
     // as they change.
-    property string glyphAlignReference: ""
+    property string glyphSizeReference: ""
     // a glyph whose ink fills its cell edge to edge crowds the label at the shared gap
     property int    glyphGap: Metrics.pillGapFor(root.compact)
     // glyph-only fade hook (the recording pill's blink): pulsing the whole pill would
@@ -127,7 +127,7 @@ Item {
         id: _glyphInkProbe
         font.family:    Settings.iconFont
         font.pixelSize: 100
-        text:           root.glyphAlignReference
+        text:           root.glyphSizeReference
         // after the size binding settles, and also when it lands on the flat fallback's value
         // and so never changes: another face than the icon font shows up here as odd ink
         onMetricsChanged: if (tightBoundingRect.height > 0) Qt.callLater(root._logGlyphSize)
@@ -135,8 +135,8 @@ Item {
     // a uiScale change moves the size without touching the probe
     onGlyphPixelSizeChanged: if (_glyphInkProbe.tightBoundingRect.height > 0) Qt.callLater(root._logGlyphSize)
     function _logGlyphSize(): void {
-        if (root.glyphAlignReference.length === 0) return
-        console.debug(Metrics.log, "galene: glyph", root.glyphAlignReference.codePointAt(0).toString(16),
+        if (root.glyphSizeReference.length === 0) return
+        console.debug(Metrics.log, "galene: glyph", root.glyphSizeReference.codePointAt(0).toString(16),
             "ink", Math.round(_glyphInkProbe.tightBoundingRect.width), "x",
             Math.round(_glyphInkProbe.tightBoundingRect.height), "fill", root.glyphFill,
             "->", root.glyphPixelSize, "px")
@@ -298,7 +298,7 @@ Item {
             id: _glyphBox
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth:  root._shownGlyph.length === 0 ? 0
-                : root.glyphAlignReference.length > 0 ? Metrics.glyphCell
+                : root.glyphSizeReference.length > 0 ? Metrics.glyphCell
                 : Metrics.iconCellFor(root.glyphPixelSize)
             implicitHeight: root._evenHeight(_glyphText.implicitHeight)
 

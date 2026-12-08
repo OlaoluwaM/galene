@@ -72,7 +72,7 @@ StatusActionPill {
     glyph:          Network.icon
     accessibleName: "Network, " + root._accessibleDetail
     // full-strength wifi: the widest ink in this widget's glyph family
-    glyphAlignReference: "󰤨"
+    glyphSizeReference: "󰤨"
     glyphFill: 0.54
     // the fan's top arc spans the whole icon cell, so the name needs more room than a narrow rune
     glyphGap: Metrics.pillGapFor(root.compact) + 2

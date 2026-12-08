@@ -36,7 +36,7 @@ Pill {
     glyph: Audio.sourceMuted ? "󰍭" : "󰍬"
     // The reference is the glyph the pill is sized by, not a mirror of current state,
     // so it stays on the unmuted glyph the two share.
-    glyphAlignReference: "󰍬"
+    glyphSizeReference: "󰍬"
     glyphFill: 0.41
     glyphColor: Theme.warning
     textColor: Theme.warning

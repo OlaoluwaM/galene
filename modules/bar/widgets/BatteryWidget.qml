@@ -27,7 +27,7 @@ Pill {
         return parts.length > 0 ? "Battery " + parts.join(", ") : "Battery"
     }
     // full battery: every level and charging variant shares its outline
-    glyphAlignReference: "󰁹"
+    glyphSizeReference: "󰁹"
     // the median of its ten levels' fills (0.54 nearly empty, 0.94 full): sized for the
     // solid full glyph alone, it drew a size small for every level below it
     glyphFill: 0.72
