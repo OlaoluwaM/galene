@@ -49,4 +49,4 @@ if ! grep -q 'PROBE-PILL-ALIGNMENT passed' "$log" \
     echo 'FAIL: pill alignment probe failed or logged a runtime error' >&2
     exit 1
 fi
-grep -oE 'PROBE-PILL-ALIGNMENT passed [0-9]+ checks' "$log" | tail -1
+grep -oE 'PROBE-PILL-ALIGNMENT passed [0-9]+ checks.*' "$log" | tail -1

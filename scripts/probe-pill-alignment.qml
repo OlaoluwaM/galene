@@ -14,7 +14,8 @@ import "modules/common"
 // This checks where the glyph's line sits, not its ink: the ink follows the line only in
 // the icon face's bare line, so the probe also holds the pill to that line. The padding
 // half of that check has teeth only where the icon face is installed; without it the
-// text font draws the icons and no line is padded.
+// text font draws the icons and no line is padded. The summary line names the face the
+// icons were measured in.
 ShellRoot {
     id: root
 
@@ -26,6 +27,11 @@ ShellRoot {
     readonly property var specs: [["\u{F0928}", 0.54], ["\u{F0079}", 0.72], ["\u{F0EE0}", 0.57],
         ["\u{F057E}", 0.43], ["\u{F044A}", 0.78]]
     readonly property string label: "100%"
+    // the icon face arrives with the font scan, and on the cold font cache a test run
+    // starts from the scan outlasts the first ticks: measured before it lands, every
+    // glyph would still be in the text font
+    readonly property bool facesKnown: SystemTools.ready && !FontScan.scanning
+        && (FontScan.scanned || !SystemTools.hasFcList || FontScan.lastError.length > 0)
 
     function check(ok: bool, label: string): void {
         root.checks++
@@ -109,6 +115,7 @@ ShellRoot {
         running: true
         repeat: true
         onTriggered: {
+            if (!root.facesKnown) return
             if (root.phase > 0) root.measure()
             if (root.phase < root.scales.length) {
                 ShellSettings.uiScale = root.scales[root.phase]
@@ -116,7 +123,7 @@ ShellRoot {
                 return
             }
             console.log("PROBE-PILL-ALIGNMENT " + (root.failures ? "failed" : "passed")
-                + " " + root.checks + " checks")
+                + " " + root.checks + " checks, icons in " + Settings.iconFont)
             console.log("PROBE-PILL-ALIGNMENT-DONE")
             stop()
         }
