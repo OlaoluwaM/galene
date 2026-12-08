@@ -130,8 +130,9 @@ PanelWindow {
                     }
                 ]
 
-                // the level fill's own duration, so a step that adds a digit moves the fill
-                // and the outline together
+                // the level fill's own duration. Ungated, unlike the fill, which snaps to
+                // each step on a held key: an outline that snapped with it at a new digit
+                // would jump the whole card
                 MotionBehavior on width {
                     NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic }
                 }
