@@ -26,14 +26,16 @@ Singleton {
     // icons draw in a face of their own: left to glyph fallback, the face that covers them
     // follows the text family, and their size and spacing move with every font change
     readonly property string defaultIconFont: "Symbols Nerd Font"
-    // until the scan has found the symbols face the text font draws the icons, by its own
-    // Nerd glyphs or by glyph fallback: asking for a face that is not installed would hand
-    // the choice to fontconfig's default
-    readonly property string iconFont: FontScan.families.indexOf(root.defaultIconFont) >= 0
-        ? root.defaultIconFont : root.font
-    readonly property bool iconFontMissing: FontScan.scanned && iconFont !== defaultIconFont
+    readonly property string wantedIconFont: ShellSettings.iconFontFamily.trim().length > 0
+        ? ShellSettings.iconFontFamily.trim() : root.defaultIconFont
+    // until the scan has found that face the text font draws the icons, by its own Nerd
+    // glyphs or by glyph fallback: asking for a face that is not installed would hand the
+    // choice to fontconfig's default
+    readonly property string iconFont: FontScan.families.indexOf(root.wantedIconFont) >= 0
+        ? root.wantedIconFont : root.font
+    readonly property bool iconFontMissing: FontScan.scanned && iconFont !== wantedIconFont
     onIconFontMissingChanged: if (iconFontMissing)
-        console.info(ShellSettings.log, "galene: no", defaultIconFont, "installed, icons draw in the text font", iconFont)
+        console.info(ShellSettings.log, "galene: icon face", wantedIconFont, "is not installed, icons draw in the text font", iconFont)
     // normalize on xHeight, not line height (the Meslo LG variants differ only in line gap); 0.55 = JetBrainsMono, so the default scales at 1.0
     readonly property real fontScale: Math.max(0.85, Math.min(1.2, 0.55 / Math.max(0.3, _fm.xHeight / 100)))
     readonly property int fontSize: Math.round(12 * ShellSettings.uiScale * fontScale)

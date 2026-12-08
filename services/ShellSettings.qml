@@ -110,6 +110,9 @@ Singleton {
     property real   outlineStrength:     1.0
     property real   uiScale:             GeneratedDefaults.uiScale
     property string fontFamily:          GeneratedDefaults.fontFamily
+    // packaging-only, like wallpapersDir above: no settings page exposes this, and the
+    // Nix side declares "" or the family of an installed icon face
+    property string iconFontFamily:      GeneratedDefaults.iconFontFamily
     property string lockFontFamily:      GeneratedDefaults.lockFontFamily
     property bool   lockPowerButton:     GeneratedDefaults.lockPowerButton
 
@@ -444,6 +447,7 @@ Singleton {
         { k: "uiScale",             t: "real", min: 0.8, max: 1.15, sec: "interface" },
         { k: "fontFamily",          t: "re",   re: /^[^\u0000-\u001F\u007F]{0,128}$/, sec: "interface" },
         { k: "lockFontFamily",      t: "re",   re: /^[^\u0000-\u001F\u007F]{0,128}$/, sec: "interface" },
+        { k: "iconFontFamily",      t: "re",   re: /^[^\u0000-\u001F\u007F]{0,128}$/, sec: "-" },
         { k: "lockPowerButton",     t: "bool", sec: "interface" },
         { k: "notifPopupEnabled",   t: "bool", sec: "popups" },
         { k: "notifFullscreenSilence", t: "bool", sec: "popups" },

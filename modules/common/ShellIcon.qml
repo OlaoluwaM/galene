@@ -18,8 +18,9 @@ ShellText {
     // at 0.956em, the line glyph fallback lent an icon from the mono face around it. The
     // icon keeps a line of that shape, held as constants so that no text font can move it;
     // in the bare square an icon at an odd px size sits up to a pixel higher. A text font
-    // standing in for a missing symbols face brings a text line of its own and is left alone.
-    readonly property bool _ownFace: _isIcon && Settings.iconFont === Settings.defaultIconFont
+    // standing in for a missing icon face brings a text line of its own and is left alone,
+    // and the padding never shrinks a face whose own line is already taller.
+    readonly property bool _ownFace: _isIcon && Settings.iconFont !== Settings.font
     topPadding: _ownFace ? Math.max(0, (0.956 - Settings.iconAscent) * font.pixelSize) : 0
     // px * 6 / 5 stays exact where 1.2 * px can land a hair past a whole number
     bottomPadding: _ownFace ? Math.max(0, Math.ceil(font.pixelSize * 6 / 5) - topPadding - contentHeight) : 0

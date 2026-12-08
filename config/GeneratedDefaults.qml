@@ -53,6 +53,9 @@ Singleton {
     readonly property string matugenAccentRole:   "primary"
     readonly property string matugenDepth:        "deeper"
     readonly property string fontFamily:          ""
+    // "" = Symbols Nerd Font, the face every icon draws in whatever fontFamily is. Glyph
+    // sizes and nudges were measured on that face, so another one draws them approximately
+    readonly property string iconFontFamily:      ""
     readonly property real   uiScale:             1.0
     readonly property bool   clock12h:            false
     readonly property string calendarWeekStart:   "monday"
