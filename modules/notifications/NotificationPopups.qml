@@ -133,7 +133,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 5
 
-                ShellText {
+                ShellIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     text: chip.glyph
                     color: _hover.hovered ? chip.tint

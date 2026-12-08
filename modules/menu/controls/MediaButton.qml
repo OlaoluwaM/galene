@@ -71,7 +71,7 @@ Item {
         ColorFade on color {}
     }
     // same ink-centering doctrine as Pill: symbol glyphs sit low in their line box
-    // (the symbols fallback lends the line its metrics), so center the measured INK
+    // (ShellIcon keeps them a text line), so center the measured INK
     // of a fixed reference glyph, never the current one -- a state family shares one
     // design baseline, and correcting against the live glyph would jump the icon
     property string glyphAlignReference: ""
@@ -88,7 +88,7 @@ Item {
              + _alignMetrics.tightBoundingRect.height / 2)
         : 0
 
-    ShellText {
+    ShellIcon {
         id: _glyphText
         anchors.centerIn: parent
         anchors.verticalCenterOffset: Math.round(root._glyphInkShift)

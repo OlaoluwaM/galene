@@ -116,12 +116,12 @@ Item {
             // play/pause swap keeps one size. fill 0.50 is measured like a Pill's glyphFill
             TextMetrics {
                 id: _playInkProbe
-                font.family:    Settings.font
+                font.family:    Settings.iconFont
                 font.pixelSize: 100
                 text:           "󰐊"
             }
 
-            ShellText {
+            ShellIcon {
                 id: _playIcon
                 anchors.centerIn: parent
                 text: root._playGlyph

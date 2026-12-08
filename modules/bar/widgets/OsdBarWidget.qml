@@ -128,7 +128,7 @@ Item {
             }
         ]
 
-        ShellText {
+        ShellIcon {
             id: _iconText
             anchors.verticalCenter: parent.verticalCenter
             width:               Settings.iconSize + 6   // fixed so the stamp's scale-to-0 doesn't collapse the Row

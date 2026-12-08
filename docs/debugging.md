@@ -23,10 +23,11 @@ Each area logs under a category of its own:
 - `galene.nightlight`: the sunsetr unit, its status stream and its config.
 - `galene.audio`: which apps hold the microphone, behind the mic chip.
 - `galene.wallpaper`: the wallpaper picker's apply command.
-- `galene.settings`: the settings menu's Restore defaults.
+- `galene.settings`: the settings menu's Restore defaults, and a start
+  without Symbols Nerd Font, where the text font draws the icons instead.
 - `galene.bar`: at Debug, each bar glyph's measured ink and the size the
-  keyline rule gave it. Odd ink here means the wrong fallback font is
-  drawing the icons.
+  keyline rule gave it. Odd ink here means another face than Symbols Nerd
+  Font is drawing the icons.
 
 `journalctl --user -u desktop-shell -g 'galene\.network'` shows one category.
 Warnings mean something failed or timed out, Info a state change someone may

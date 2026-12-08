@@ -185,7 +185,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             spacing: 10
 
-                            ShellText {
+                            ShellIcon {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width:               20
                                 horizontalAlignment: Text.AlignHCenter

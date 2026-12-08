@@ -38,8 +38,8 @@ Item {
         font.features: { "tnum": 1 }
         text: "0123456789"
     }
-    // the glyph centres on the digits' ink rather than on a line box: the symbols fallback
-    // lends it a taller line with a lower baseline
+    // the glyph centres on the digits' ink rather than on a line box: its line is
+    // ShellIcon's, taller than the digits' and with a lower baseline
     TextMetrics {
         id: _glyphInk
         font.family: _glyph.font.family
@@ -51,7 +51,7 @@ Item {
         id: _row
         spacing: LockState.px(8)
 
-        ShellText {
+        ShellIcon {
             id: _glyph
             y: _label.y + _label.baselineOffset
                 + (_digitsInk.tightBoundingRect.y + _digitsInk.tightBoundingRect.height / 2) * root._k

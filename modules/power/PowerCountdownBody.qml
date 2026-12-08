@@ -13,8 +13,8 @@ Column {
     property string message: ""
     property real progress: 1.0
     property string confirmLabel: ""
-    // the words' face: the shell's by default, the lock's on the lock screen. The glyph keeps
-    // the shell's font, which carries the icons
+    // the words' face: the shell's by default, the lock's on the lock screen. The glyph is a
+    // ShellIcon and keeps the icon face
     property string fontFamily: Settings.font
 
     signal cancelled()
@@ -25,7 +25,7 @@ Column {
     Row {
         spacing: 9
 
-        ShellText {
+        ShellIcon {
             anchors.verticalCenter: parent.verticalCenter
             text: root.glyph
             color: Theme.accent

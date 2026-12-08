@@ -13,8 +13,8 @@ Singleton {
     // families on a Noto-carrying system) would instantiate that many fonts.
     property list<string> families: []
     property list<string> nerdFamilies: []
-    // icon coverage, not text coverage: Symbols Nerd Font counts here (glyph
-    // fallback draws the icons) even though the picker never offers it
+    // icon coverage, not text coverage: Symbols Nerd Font counts here (it is
+    // the face icons draw in) even though the picker never offers it
     property bool hasIconFont: false
     // true only after fc-list has exited cleanly, so "no families" can be told apart from "not asked yet"
     property bool scanned: false

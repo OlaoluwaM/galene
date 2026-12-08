@@ -111,7 +111,7 @@ ClippingRectangle {
             }
         }
 
-        ShellText {
+        ShellIcon {
             anchors.centerIn: parent
             text: _step.glyph
             color: _stepHover.hovered ? Theme.text : Theme.withAlpha(Theme.subtext, 0.68)
@@ -320,7 +320,7 @@ ClippingRectangle {
         radius: width / 2
         color: Theme.withAlpha(Theme.accent, 0.06)
 
-        ShellText {
+        ShellIcon {
             anchors.centerIn: parent
             text: "󰌾"
             color: Theme.withAlpha(Theme.accent, 0.22)
@@ -573,13 +573,13 @@ ClippingRectangle {
         // size), measured at a fixed px since the sizes are computed from these boxes
         TextMetrics {
             id: _skipInkProbe
-            font.family:    Settings.font
+            font.family:    Settings.iconFont
             font.pixelSize: 100
             text:           "󰒮"
         }
         TextMetrics {
             id: _playInkProbe
-            font.family:    Settings.font
+            font.family:    Settings.iconFont
             font.pixelSize: 100
             text:           "󰐊"
         }
@@ -655,7 +655,7 @@ ClippingRectangle {
             // physical px left inside its advance (measured against the container),
             // while the pause bars are symmetric -- so only the triangle gets the trim
             readonly property int _playAlignNudgeX: _playGlyph.shown === "󰐊" ? 1 : 0
-            ShellText {
+            ShellIcon {
                 id: _playGlyph
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: Math.round(

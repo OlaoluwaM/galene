@@ -31,8 +31,8 @@ Item {
     // area. Not derivable from TextMetrics, which knows the box but not the
     // ink inside it, so each widget carries its own like glyphAlignNudge
     property real   glyphFill: 0.55
-    // Symbol glyphs sit visibly low in their line box (the symbols fallback
-    // font carries a deep descent), so centering the Text centers the box,
+    // Symbol glyphs sit visibly low in their line box (ShellIcon keeps them
+    // a text line, whose baseline is deep), so centering the Text centers the box,
     // not the ink. A widget can name its fullest-ink glyph here to shift the
     // ink's measured center onto the box center. The reference stays fixed
     // per widget on purpose: correcting against the CURRENT glyph would make
@@ -135,11 +135,11 @@ Item {
     // fixed px, not glyphPixelSize: the size is computed from this box, so measuring at it would loop
     TextMetrics {
         id: _glyphInkProbe
-        font.family:    Settings.font
+        font.family:    Settings.iconFont
         font.pixelSize: 100
         text:           root.glyphAlignReference
         // after the size binding settles, and also when it lands on the flat fallback's value
-        // and so never changes: a missing or wrong fallback font shows up here as odd ink
+        // and so never changes: another face than the icon font shows up here as odd ink
         onMetricsChanged: if (tightBoundingRect.height > 0) Qt.callLater(root._logGlyphSize)
     }
     // a uiScale change moves the size without touching the probe
@@ -154,16 +154,15 @@ Item {
 
     TextMetrics {
         id: _glyphAlignMetrics
-        font.family:    Settings.font
+        font.family:    Settings.iconFont
         font.pixelSize: root.glyphPixelSize
         text:           root.glyphAlignReference
     }
     // tightBoundingRect is baseline-relative (y negative above the baseline),
     // so baseline + y + height/2 is the ink's center measured from the top of
     // the line box. The baseline and box height come from the laid-out Text
-    // itself, not a FontMetrics of the primary family: a symbol glyph's line
-    // is shaped by the fallback symbols font, whose vertical metrics differ
-    // from the text font's.
+    // itself, not a FontMetrics of the icon family: ShellIcon pads a glyph's
+    // line, so the face's own metrics do not describe it.
     readonly property real _glyphInkShift: glyphAlignReference.length > 0
         ? (_glyphText.implicitHeight / 2)
           - (_glyphText.baselineOffset
@@ -325,7 +324,7 @@ Item {
                 : Metrics.iconCellFor(root.glyphPixelSize)
             implicitHeight: _glyphText.implicitHeight
 
-            ShellText {
+            ShellIcon {
                 id: _glyphText
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: Math.round(root._glyphInkShift) + root.glyphAlignNudge
@@ -410,7 +409,7 @@ Item {
                     width: _glyphBox.width
                     height: row.height
 
-                    ShellText {
+                    ShellIcon {
                         anchors.centerIn: parent
                         text:           root._shownGlyph
                         color:          root.contentScanColor

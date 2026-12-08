@@ -478,7 +478,7 @@ Item {
                 width:  parent.width
                 height: _summary.implicitHeight
 
-                ShellText {
+                ShellIcon {
                     id: _critIcon
                     visible: card.isCritical
                     anchors.left: parent.left
@@ -793,11 +793,11 @@ Item {
                 font: _closeGlyph.font
                 text: _closeGlyph.text
             }
-            ShellText {
+            ShellIcon {
                 id: _closeGlyph
                 anchors.centerIn: parent
                 anchors.alignWhenCentered: false
-                // fallback icons can have unequal side bearings within their text box
+                // icons can have unequal side bearings within their text box
                 // the rendered ink retains a quarter-pixel left bias after metric centering
                 anchors.horizontalCenterOffset: (implicitWidth - _closeMetrics.tightBoundingRect.width) / 2
                     - _closeMetrics.tightBoundingRect.x + 0.25

@@ -99,7 +99,7 @@ Rectangle {
     TapHandler { id: _tap; enabled: root._interactive; onTapped: root.request() }
 
     // the same ink-centering doctrine as Pill, but onto the label's capitals rather than the
-    // box: the symbols fallback lends the glyph a taller line with a lower baseline, so
+    // box: the glyph's line is taller than the label's, with a lower baseline, so
     // centering the two line boxes leaves the icon sitting under the word beside it.
     // The current glyph is its own reference: it is fixed per button and never trades
     // places with a sibling glyph, so there is no shared baseline to hold.
@@ -128,7 +128,7 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 6
 
-        ShellText {
+        ShellIcon {
             id: _glyphText
             y: root._glyphInkY
             visible: root.glyph.length > 0

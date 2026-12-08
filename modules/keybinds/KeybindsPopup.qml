@@ -152,7 +152,7 @@ OverlayPopupWindow {
                     ColorFade on outlineColor {}
                 }
 
-                ShellText {
+                ShellIcon {
                     anchors.left: parent.left
                     anchors.leftMargin: 12
                     anchors.verticalCenter: parent.verticalCenter

@@ -383,7 +383,7 @@ Item {
                 }
             }
 
-            ShellText {
+            ShellIcon {
                 id: _glyph
                 visible: root.width >= 180
                 anchors.left: parent.left
@@ -412,7 +412,7 @@ Item {
                 ColorFade on color {}
             }
 
-            ShellText {
+            ShellIcon {
                 id: _dragGrip
                 visible: !root._orderLocked
                 // _toggleTarget keeps its geometry while hidden, so the grip holds one column on every row

@@ -22,6 +22,8 @@ MenuRow {
     property bool   passive:      false
     // a value that is a call to action, not a datum: it reads as accent like an armed row does
     property bool   valueIsAction: false
+    // a value that is a single icon, which draws in the icon face like every other glyph
+    property bool   valueIsGlyph: false
 
     rowHovered:     _hover.hovered
     rowPressed:     _tap.pressed
@@ -89,7 +91,7 @@ MenuRow {
         anchors.verticalCenter: parent.verticalCenter
         width: 18; height: 18
 
-        ShellText {
+        ShellIcon {
             id: _glyph
             anchors.centerIn: parent
             text:           root.glyph
@@ -153,7 +155,7 @@ MenuRow {
             : Math.min(_valNatural, _valMax)
         width: _chevronW + _ctrlW
 
-        TextMetrics { id: _valMetrics; font.family: Settings.font; font.pixelSize: Settings.fontLabel; text: root.valueText }
+        TextMetrics { id: _valMetrics; font.family: root.valueIsGlyph ? Settings.iconFont : Settings.font; font.pixelSize: Settings.fontLabel; text: root.valueText }
 
         ToggleSwitch {
             id: _switch
@@ -167,7 +169,8 @@ MenuRow {
         }
 
         ShellText {
-            visible: !root.showSwitch && root.valueText.length > 0
+            id: _valText
+            visible: !root.showSwitch && !root.valueIsGlyph && root.valueText.length > 0
             anchors.right:          parent.right
             anchors.verticalCenter: parent.verticalCenter
             width:          _rightSlot._ctrlW
@@ -180,6 +183,15 @@ MenuRow {
             font.pixelSize: Settings.fontLabel
             font.weight:    Font.Medium
             ColorFade on color {}
+        }
+
+        ShellIcon {
+            visible: !root.showSwitch && root.valueIsGlyph && root.valueText.length > 0
+            anchors.right:          parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            text:           root.valueText
+            color:          _valText.color
+            font.pixelSize: Settings.fontLabel
         }
 
         // MouseArea (not TapHandler) so it doesn't fire the row body tap too
@@ -200,7 +212,7 @@ MenuRow {
             Accessible.focusable: root.opensCard && root._canTap
             Accessible.onPressAction: root._pressSlot()
 
-            ShellText {
+            ShellIcon {
                 anchors.centerIn: parent
                 text: root.opensCard ? "󰅂" : "󰅀"
                 color: (_chevHover.hovered) ? Theme.text

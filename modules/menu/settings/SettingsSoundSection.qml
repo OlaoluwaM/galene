@@ -98,6 +98,7 @@ Column {
                 ? "Volumes, profiles, and ports"
                 : "pwvucontrol not installed"
             valueText: "󰅂"
+            valueIsGlyph: true
             available: SystemTools.hasPwvucontrol
             onActivated: SystemTools.runOrNotify(["pwvucontrol"], "pwvucontrol failed to open")
         }

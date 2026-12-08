@@ -253,7 +253,7 @@ OverlayPopupWindow {
                     ColorFade on outlineColor {}
                 }
 
-                ShellText {
+                ShellIcon {
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
@@ -368,7 +368,7 @@ OverlayPopupWindow {
                     // a file deleted or unreadable between scan and render would otherwise
                     // leave a tile indistinguishable from one still decoding -- same
                     // Image.Error gate as NotificationCard and MediaCard
-                    ShellText {
+                    ShellIcon {
                         anchors.centerIn: parent
                         visible: _thumb.status === Image.Error
                         text: "󰋩"

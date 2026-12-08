@@ -142,7 +142,7 @@ Column {
 
                 // glyph cell and margins mirror SwatchPickerRow's header, or this stacked block
                 // sits 26px off the label column every neighbouring row shares
-                ShellText {
+                ShellIcon {
                     id: _accentGlyph
                     anchors.left:   parent.left; anchors.leftMargin: 14
                     y: Math.round((_accentPicker._titleH - height) / 2)

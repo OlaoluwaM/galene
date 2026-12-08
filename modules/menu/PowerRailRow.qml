@@ -176,7 +176,7 @@ Rectangle {
         NumberAnimation { duration: Motion.ms(105); easing.type: Easing.OutCubic }
     }
 
-    ShellText {
+    ShellIcon {
         id: _glyph
         anchors.left: parent.left
         anchors.leftMargin: 14

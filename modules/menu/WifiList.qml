@@ -334,7 +334,7 @@ Item {
 
                             HoverHandler { id: _joinHover; enabled: _join.enabled; cursorShape: Qt.PointingHandCursor }
                             TapHandler   { enabled: _join.enabled; onTapped: _join._activate() }
-                            ShellText {
+                            ShellIcon {
                                 anchors.centerIn: parent
                                 text: "󰌑"
                                 color: Theme.accent
