@@ -1,0 +1,124 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import "config"
+import "services"
+import "modules/common"
+
+// A pill's glyph and text hold their place: the glyph sits on the pill's centre line and
+// stays there when the text shows, and the text sits on the line a plainly centred label
+// takes, the clock's. Checked at even and odd pill heights and across the interface
+// scale, which walks the glyph and line heights through odd and even values. Real Pills
+// in a real offscreen window, since a Row only lays out inside a window's polish loop.
+// This checks where the glyph's line sits, not its ink: the ink follows the line only in
+// the icon face's bare line, so the probe also holds the pill to that line. The padding
+// half of that check has teeth only where the icon face is installed; without it the
+// text font draws the icons and no line is padded.
+ShellRoot {
+    id: root
+
+    property int checks: 0
+    property int failures: 0
+    property int phase: 0
+    readonly property var scales: [1.0, 0.85, 1.15]
+    // reference glyph and fill, as the bar's widgets declare them: sizes from small to large
+    readonly property var specs: [["\u{F0928}", 0.54], ["\u{F0079}", 0.72], ["\u{F0EE0}", 0.57],
+        ["\u{F057E}", 0.43], ["\u{F044A}", 0.78]]
+    readonly property string label: "100%"
+
+    function check(ok: bool, label: string): void {
+        root.checks++
+        if (ok) return
+        root.failures++
+        console.warn("PROBE-FAIL " + label)
+    }
+
+    function find(item: Item, text: string): Item {
+        for (let i = 0; i < item.children.length; i++) {
+            const child = item.children[i]
+            if (child.text === text && child.baselineOffset !== undefined) return child
+            const deeper = root.find(child, text)
+            if (deeper) return deeper
+        }
+        return null
+    }
+
+    function measure(): void {
+        const at = "scale " + ShellSettings.uiScale + " font " + Settings.fontSize + "px"
+        for (let i = 0; i < pills.count; i += 2) {
+            const bare = pills.itemAt(i), full = pills.itemAt(i + 1)
+            const where = at + " glyph " + bare.spec[0].codePointAt(0).toString(16) + " pill " + bare.height + "px"
+            const bareGlyph = root.find(bare, bare.spec[0]), fullGlyph = root.find(full, full.spec[0])
+            const text = root.find(full, root.label)
+            root.check(!!bareGlyph && !!fullGlyph && !!text, where + ": the glyph and text are laid out")
+            if (!bareGlyph || !fullGlyph || !text) continue
+            root.check(bareGlyph.bareLine && bareGlyph.topPadding === 0 && bareGlyph.bottomPadding === 0,
+                where + ": the glyph takes the icon face's bare line")
+            const bareY = bareGlyph.mapToItem(bare, 0, 0).y, fullY = fullGlyph.mapToItem(full, 0, 0).y
+            root.check(bareY === fullY, where + ": the glyph holds its place when the text shows ("
+                + bareY + " bare, " + fullY + " with text)")
+            // an odd pill has no whole-pixel centre; the row takes the lower pixel there
+            const centre = Math.ceil(bare.height / 2)
+            root.check(bareY + bareGlyph.height / 2 === centre, where + ": the glyph's line centres on the pill ("
+                + (bareY + bareGlyph.height / 2) + ", centre " + centre + ")")
+            const line = bare.extra ? oddLine : evenLine
+            const textY = text.mapToItem(full, 0, 0).y
+            root.check(textY === line.y, where + ": the text sits on the clock's line ("
+                + textY + ", clock " + line.y + ")")
+        }
+    }
+
+    FloatingWindow {
+        visible: true
+        implicitWidth: 400
+        implicitHeight: 1200
+
+        Column {
+            Repeater {
+                id: pills
+                model: root.specs.length * 4
+
+                Pill {
+                    required property int index
+                    readonly property var spec: root.specs[Math.floor(index / 4)]
+                    readonly property int extra: index % 4 >= 2 ? 1 : 0
+                    height: Metrics.barRowHeight + extra
+                    glyph: spec[0]
+                    glyphAlignReference: spec[0]
+                    glyphFill: spec[1]
+                    text: index % 2 === 1 ? root.label : ""
+                }
+            }
+            Item {
+                width: 80
+                height: Metrics.barRowHeight
+                ShellText { id: evenLine; anchors.verticalCenter: parent.verticalCenter; text: root.label; font.pixelSize: Settings.fontSize }
+            }
+            Item {
+                width: 80
+                height: Metrics.barRowHeight + 1
+                ShellText { id: oddLine; anchors.verticalCenter: parent.verticalCenter; text: root.label; font.pixelSize: Settings.fontSize }
+            }
+        }
+    }
+
+    Timer {
+        // long enough for a scale change to reach the metrics and the row to lay out again
+        interval: 400
+        running: true
+        repeat: true
+        onTriggered: {
+            if (root.phase > 0) root.measure()
+            if (root.phase < root.scales.length) {
+                ShellSettings.uiScale = root.scales[root.phase]
+                root.phase++
+                return
+            }
+            console.log("PROBE-PILL-ALIGNMENT " + (root.failures ? "failed" : "passed")
+                + " " + root.checks + " checks")
+            console.log("PROBE-PILL-ALIGNMENT-DONE")
+            stop()
+        }
+    }
+}
