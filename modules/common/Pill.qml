@@ -286,8 +286,6 @@ Item {
     // centre on a half pixel is rounded, and which way it goes turns on things that have
     // nothing to do with the glyph: whether the text is showing, how tall the text font's
     // line is, how big the glyph beside it is.
-    function _evenHeight(h: real): int { return Math.ceil(h / 2) * 2 }
-
     Row {
         id: row
         x: Math.round((parent.width - width) / 2)
@@ -300,7 +298,7 @@ Item {
             implicitWidth:  root._shownGlyph.length === 0 ? 0
                 : root.glyphSizeReference.length > 0 ? Metrics.glyphCell
                 : Metrics.iconCellFor(root.glyphPixelSize)
-            implicitHeight: root._evenHeight(_glyphText.implicitHeight)
+            implicitHeight: Metrics.evenHeight(_glyphText.implicitHeight)
 
             ShellIcon {
                 id: _glyphText
@@ -325,7 +323,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: _hasShownText
             width:   _hasShownText ? Math.ceil(Math.min(Math.max(implicitWidth, root._reserveW), root.maxTextWidth)) : 0
-            height: root._evenHeight(_textEl.implicitHeight)
+            height: Metrics.evenHeight(_textEl.implicitHeight)
             implicitWidth: _textEl.implicitWidth
 
             ShellText {
@@ -333,7 +331,9 @@ Item {
                 property string _shown: ""
                 readonly property bool _hasShownText: root.animateText ? _shown.length > 0 : root.hasText
                 width: parent.width
-                anchors.verticalCenter: parent.verticalCenter
+                // by its digits' ink, not its line: the glyph beside it sits on the pill's
+                // centre line by its ink, and a text line's centre is up to a pixel off its own
+                y: parent.height / 2 - inkCentre
                 horizontalAlignment: root.reserveText.length > 0 ? Text.AlignHCenter : Text.AlignLeft
                 elide:   Text.ElideRight
                 text:    root.animateText ? _shown : root.text
@@ -408,7 +408,7 @@ Item {
                     height: row.height
 
                     ShellText {
-                        anchors.verticalCenter: parent.verticalCenter
+                        y: parent.height / 2 - inkCentre
                         width: parent.width
                         // must match the real text's alignment (centers when a reserveText floor is set) or the swept copy lands offset and looks doubled/garbled
                         horizontalAlignment: root.reserveText.length > 0 ? Text.AlignHCenter : Text.AlignLeft

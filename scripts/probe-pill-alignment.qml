@@ -8,10 +8,13 @@ import "modules/common"
 import "modules/menu/controls"
 
 // A pill's glyph and text hold their place: the glyph sits on the pill's centre line and
-// stays there when the text shows, and the text sits on the line a plainly centred label
-// takes, the clock's. Checked at even and odd pill heights and across the interface
-// scale, which walks the glyph and line heights through odd and even values. Real Pills
-// in a real offscreen window, since a Row only lays out inside a window's polish loop.
+// stays there when the text shows, and the text's digits centre on that line too, as the
+// clock's do. Checked at even and odd pill heights and across the interface scale, which
+// walks the glyph and line heights through odd and even values. Real Pills in a real
+// offscreen window, since a Row only lays out inside a window's polish loop. The digits'
+// ink is read here from the face's outlines, not through ShellText.inkCentre, so a slip in
+// the figure the shell places text by fails as a slip in the placing does. It reads the
+// outlines the shell reads, at the regular weight, and never the drawn pixels.
 // This checks where the glyph's line sits, not its ink: the ink follows the line only in
 // the icon face's bare line, so the probe also holds the pill to that line. The padding
 // half of that check has teeth only where the icon face is installed; without it the
@@ -52,6 +55,19 @@ ShellRoot {
         return null
     }
 
+    // where a text item's digits centre inside an ancestor. The ink is read large and
+    // scaled down: at the drawn size its bounds come back in whole pixels, a third of a
+    // pixel out at 10px, while the distance-field glyphs themselves scale exactly
+    function digitInk(text: Item, within: Item): real {
+        const ink = _digits.tightBoundingRect
+        return text.mapToItem(within, 0, 0).y + text.baselineOffset
+            + (ink.y + ink.height / 2) * text.font.pixelSize / _digits.font.pixelSize
+    }
+    // a text line centred as a box misses by up to a pixel
+    readonly property real inkSlack: 0.02
+
+    TextMetrics { id: _digits; font.family: Settings.font; font.pixelSize: 1000; text: "0123456789" }
+
     function measure(): void {
         const at = "scale " + ShellSettings.uiScale + " font " + Settings.fontSize + "px"
         for (let i = 0; i < pills.count; i += 2) {
@@ -70,10 +86,18 @@ ShellRoot {
             const centre = Math.ceil(bare.height / 2)
             root.check(bareY + bareGlyph.height / 2 === centre, where + ": the glyph's line centres on the pill ("
                 + (bareY + bareGlyph.height / 2) + ", centre " + centre + ")")
-            const line = bare.extra ? oddLine : evenLine
-            const textY = text.mapToItem(full, 0, 0).y
-            root.check(textY === line.y, where + ": the text sits on the clock's line ("
-                + textY + ", clock " + line.y + ")")
+            const textInk = root.digitInk(text, full)
+            root.check(Math.abs(textInk - centre) < root.inkSlack, where + ": the text's digits centre on the pill ("
+                + textInk + ", centre " + centre + ")")
+        }
+        for (const clock of [evenClock, oddClock]) {
+            const where = at + " clock in a " + clock.parent.height + "px row"
+            const digits = root.find(clock, root.label)
+            root.check(!!digits, where + ": the digits are laid out")
+            if (!digits) continue
+            const ink = root.digitInk(digits, clock.parent), centre = Math.ceil(clock.parent.height / 2)
+            root.check(Math.abs(ink - centre) < root.inkSlack, where + ": the digits centre on the row ("
+                + ink + ", centre " + centre + ")")
         }
         for (const button of [skip, skipOddOut]) {
             const where = at + " skip button glyph " + button.glyphPixelSize + "px"
@@ -124,12 +148,12 @@ ShellRoot {
             Item {
                 width: 80
                 height: Metrics.barRowHeight
-                ShellText { id: evenLine; anchors.verticalCenter: parent.verticalCenter; text: root.label; font.pixelSize: Settings.fontSize }
+                RollingText { id: evenClock; text: root.label; animate: false }
             }
             Item {
                 width: 80
                 height: Metrics.barRowHeight + 1
-                ShellText { id: oddLine; anchors.verticalCenter: parent.verticalCenter; text: root.label; font.pixelSize: Settings.fontSize }
+                RollingText { id: oddClock; text: root.label; animate: false }
             }
         }
     }

@@ -24,7 +24,8 @@ Item {
     }
 
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-    height: _label.implicitHeight
+    // even, and the label set in it by its digits' ink, as RollingText beside it is
+    height: Metrics.evenHeight(_label.implicitHeight)
     width:  !expanded ? 0
           : reserveText.length > 0 ? Math.ceil(Math.max(_reserve.advanceWidth, _label.implicitWidth))
           : Math.ceil(_label.implicitWidth)
@@ -38,7 +39,7 @@ Item {
     ShellText {
         id: _label
         anchors.left:           parent.left
-        anchors.verticalCenter: parent.verticalCenter
+        y: parent.height / 2 - inkCentre
         color:          root.color
         font.pixelSize: Settings.fontSize
         font.features: root.tabularDigits ? ({ "tnum": 1 }) : ({})

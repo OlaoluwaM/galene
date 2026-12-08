@@ -9,4 +9,10 @@ Text {
     font.family: Settings.font
     renderType: Text.QtRendering
     textFormat: Text.PlainText
+
+    // Where the digits' ink centres, down from the item's top. Text that shares a centre
+    // line with an icon is placed by it (y: parent.height / 2 - inkCentre), unrounded as a
+    // bare-line icon is, so the two meet whatever the text face's line does at that size.
+    // It holds for the text face only.
+    readonly property real inkCentre: baselineOffset - Settings.digitCentre * font.pixelSize
 }

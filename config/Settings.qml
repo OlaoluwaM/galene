@@ -48,6 +48,13 @@ Singleton {
     // the icon face's ascent as a fraction of its px size, for ShellIcon's line box
     readonly property real iconAscent: _iconFm.ascent / 100
     FontMetrics { id: _iconFm; font.family: root.iconFont; font.pixelSize: 100 }
+    // how far above the baseline the text face's digits centre, as a fraction of the px
+    // size. A line's centre is not its ink's: where the digits land inside the line turns
+    // on the face and on how its metrics round at a size, up to a pixel. Text that shares a
+    // centre line with an icon is placed by this instead, through ShellText.inkCentre.
+    // Read at 1000px: ink bounds come back in whole pixels, too coarse at 100
+    readonly property real digitCentre: -(_digitM.tightBoundingRect.y + _digitM.tightBoundingRect.height / 2) / 1000
+    TextMetrics { id: _digitM; font.family: root.font; font.pixelSize: 1000; text: "0123456789" }
 
     readonly property int capHeight: Math.ceil(_capM.height)
     TextMetrics { id: _capM; font.family: root.font; font.pixelSize: root.fontSize; text: "M" }

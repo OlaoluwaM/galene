@@ -464,8 +464,9 @@ Item {
                 : root._zone === "right"
                     ? Math.round(parent.width - width - root._horizontalPadding)
                     : Math.round((parent.width - width) / 2)
-            anchors.verticalCenter:       parent.verticalCenter
-            anchors.verticalCenterOffset: root._y
+            // by its ink, on the centre line the pills' text takes; an odd bar has no
+            // whole-pixel centre and takes the lower pixel, as an anchor does
+            y: Math.round(parent.height / 2) - inkCentre + root._y
             opacity:         root._op
             visible:         root._op > 0
 
