@@ -111,7 +111,7 @@ MenuRow {
         // A label on its own centres on the row by its ink. With a status under it the two
         // centre as a block, on the whole pixel an anchor would give them.
         y: root.status.length > 0 ? Math.round(parent.height / 2) - Math.round(height / 2)
-                                  : parent.height / 2 - _labelText.inkCentre
+                                  : _labelText.inkY(parent.height)
         spacing: 1
 
         ShellText {
@@ -179,7 +179,8 @@ MenuRow {
             // a size smaller than the label, so it stands on the label's baseline: two sizes
             // centred on each other put their feet on different lines. Beside a label with a
             // status under it there is no one line to share, and it centres by its ink.
-            y: root.status.length > 0 ? parent.height / 2 - inkCentre
+            // The slot is the row's full height, so a y in it is a y in the row.
+            y: root.status.length > 0 ? inkY(parent.height)
                                       : _textCol.y + _labelText.baselineOffset - baselineOffset
             width:          _rightSlot._ctrlW
             horizontalAlignment: Text.AlignRight

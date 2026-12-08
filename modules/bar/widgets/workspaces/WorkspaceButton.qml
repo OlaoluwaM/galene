@@ -278,7 +278,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             // by its ink, so the number sits on the bar's centre line in any text face; an
             // odd button takes the lower pixel, as an anchor does
-            y: Math.round(parent.height / 2) - inkCentre
+            y: inkY(parent.height)
             transform: Translate { x: root._shakeX }
             text:    root.wsId
             opacity: (root._showIcons

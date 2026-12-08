@@ -57,10 +57,6 @@ Singleton {
     function snap4Up(v: real): int   { return 4 * Math.ceil(v / 4) }
     function snap4Down(v: real): int { return 4 * Math.floor(v / 4) }
 
-    // a box that something centres in: an even height centres on a whole pixel, where an odd
-    // one's centre is rounded, and which way it goes turns on what else sits beside it
-    function evenHeight(h: real): int { return Math.ceil(h / 2) * 2 }
-
     // fixed icon cell: Nerd glyph ink spans 0.64-1.08x the px size, so a natural-width slot shoves the row on every glyph swap
     function iconCellFor(pixelSize: int): int { return Math.ceil(pixelSize * 1.1) }
 

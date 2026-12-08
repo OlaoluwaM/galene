@@ -466,7 +466,7 @@ Item {
                     : Math.round((parent.width - width) / 2)
             // by its ink, on the centre line the pills' text takes; an odd bar has no
             // whole-pixel centre and takes the lower pixel, as an anchor does
-            y: Math.round(parent.height / 2) - inkCentre + root._y
+            y: inkY(parent.height) + root._y
             opacity:         root._op
             visible:         root._op > 0
 

@@ -20,9 +20,7 @@ Item {
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
     // whole px so neighbours in a Row don't land on fractional pixels
     implicitWidth:  Math.ceil(Math.max(_main.implicitWidth, _reserve.advanceWidth))
-    // even, so whatever centres this box puts its centre on a whole pixel and the digits'
-    // ink, which the text below sets on that centre, on the bar's centre line
-    implicitHeight: Metrics.evenHeight(_main.implicitHeight)
+    implicitHeight: _main.implicitHeight
     width:  implicitWidth
     height: implicitHeight
     MotionBehavior on width {
@@ -30,8 +28,7 @@ Item {
         NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic }
     }
 
-    // the line's own height: the box is rounded up to even and would lengthen the roll
-    readonly property real _dist: Math.max(6, _main.implicitHeight * 0.6)
+    readonly property real _dist: Math.max(6, implicitHeight * 0.6)
 
     property string _shown: ""
     property bool   _ready: false
@@ -71,7 +68,8 @@ Item {
 
     ShellText {
         id: _main
-        y: parent.height / 2 - inkCentre
+        // by the digits' ink, so the clock sits on the bar's centre line beside the icons
+        y: inkY(parent.height)
         text:           root._shown
         color:          root.color
         font.pixelSize: Settings.fontSize
@@ -85,7 +83,7 @@ Item {
 
     ShellText {
         id: _ghost
-        y: parent.height / 2 - inkCentre
+        y: inkY(parent.height)
         opacity: 0
         visible: opacity > 0.001
         color:          root.color

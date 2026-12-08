@@ -149,7 +149,7 @@ Item {
             readonly property int  _slideMs:    Math.max(1800, Math.round(_overflow / root._scrollSpeed * 1000))
             readonly property int  _returnMs:   Math.max(1100, Math.round(_slideMs * 0.65))
             width:  Math.min(trackText.implicitWidth, maxW)
-            height: Metrics.evenHeight(trackText.implicitHeight)
+            height: trackText.implicitHeight
             // only while the text is actually too wide to sit flush inside the box (Pill.qml
             // documents this gate too): a standing clip node breaks batching, and needsScroll
             // is false the vast majority of the time a track title happens to fit
@@ -176,7 +176,7 @@ Item {
                 // frames to roughly _scrollSpeed px/s worth of damage
                 x: Math.round(textClip._scrollX)
                 // by its ink, as a pill's text is
-                y: parent.height / 2 - inkCentre
+                y: inkY(parent.height)
                 readonly property color _base: Media.playing ? Theme.text
                                                               : Theme.mix(Theme.text, Theme.subtext, 0.55)
                 color:          ((_rootHover.hovered && ShellSettings.barHoverHighlight)) ? Theme.mix(_base, Theme.accent, 0.30) : _base

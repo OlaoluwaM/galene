@@ -12,7 +12,7 @@ import "modules/menu/controls"
 // clock's do. Checked at even and odd pill heights and across the interface scale, which
 // walks the glyph and line heights through odd and even values. Real Pills in a real
 // offscreen window, since a Row only lays out inside a window's polish loop. The digits'
-// ink is read here from the face's outlines, not through ShellText.inkCentre, so a slip in
+// ink is read here from the face's outlines, not through ShellText.inkY, so a slip in
 // the figure the shell places text by fails as a slip in the placing does. It reads the
 // outlines the shell reads, at the regular weight, and never the drawn pixels.
 // This checks where the glyph's line sits, not its ink: the ink follows the line only in

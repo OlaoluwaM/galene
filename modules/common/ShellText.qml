@@ -10,9 +10,13 @@ Text {
     renderType: Text.QtRendering
     textFormat: Text.PlainText
 
-    // Where the digits' ink centres, down from the item's top. Text that shares a centre
-    // line with an icon is placed by it (y: parent.height / 2 - inkCentre), unrounded as a
-    // bare-line icon is, so the two meet whatever the text face's line does at that size.
-    // It holds for the text face only.
-    readonly property real inkCentre: baselineOffset - Settings.digitCentre * font.pixelSize
+    // The y that sets the digits' ink on the centre line of a box h tall. Text that shares a
+    // centre line with an icon is placed by it (y: inkY(parent.height)), so the two meet
+    // whatever the text face's line does at that size. The centre is the whole pixel an
+    // anchor takes, so the box may be odd or even and still be centred by an anchor itself;
+    // the y under it stays unrounded, as a bare-line icon's does. It holds for the text face
+    // only.
+    function inkY(h: real): real {
+        return Math.round(h / 2) - baselineOffset + Settings.digitCentre * font.pixelSize
+    }
 }
