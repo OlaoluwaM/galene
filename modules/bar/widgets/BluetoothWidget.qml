@@ -17,7 +17,6 @@ StatusActionPill {
     // the bare rune: the family's other states only add ink around it
     glyphAlignReference: "󰂯"
     glyphFill: 0.41
-    glyphAlignNudge: -1
     glyphColor: Bluetooth.enabled && _connected ? Theme.text : Theme.subtext
     textColor:  Theme.subtext
     // StatusActionPill defaults this off; this glyph switches across three states at

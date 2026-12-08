@@ -86,8 +86,6 @@ Item {
             glyph: "󰘚"
             glyphAlignReference: "󰘚"
             glyphFill: 0.80
-            // measured 0.6px under the divider line at its keyline size (1.6x)
-            glyphAlignNudge: -1
             glyphColor: Theme.warning
             textColor: Theme.warning
             text: Math.round(root._memValue) + "%"

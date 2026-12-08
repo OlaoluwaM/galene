@@ -34,8 +34,8 @@ Pill {
     // the pill's own text is empty until hover-expanded, which a screen reader never does
     accessibleName: Audio.sourceMuted ? "Microphone muted" : "Microphone in use"
     glyph: Audio.sourceMuted ? "󰍭" : "󰍬"
-    // Fixed per the glyphAlignReference doctrine: the reference is a stamp anchor,
-    // not a mirror of current state, so it stays on the unmuted glyph the two share.
+    // The reference is the glyph the pill is sized by, not a mirror of current state,
+    // so it stays on the unmuted glyph the two share.
     glyphAlignReference: "󰍬"
     glyphFill: 0.41
     glyphColor: Theme.warning

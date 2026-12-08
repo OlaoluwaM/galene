@@ -54,7 +54,8 @@ Singleton {
     readonly property string matugenDepth:        "deeper"
     readonly property string fontFamily:          ""
     // "" = Symbols Nerd Font, the face every icon draws in whatever fontFamily is. Glyph
-    // sizes and nudges were measured on that face, so another one draws them approximately
+    // sizes were measured on that face, and the bar centres a glyph by the line that face
+    // gives it, so another one draws them approximately
     readonly property string iconFontFamily:      ""
     readonly property real   uiScale:             1.0
     readonly property bool   clock12h:            false
