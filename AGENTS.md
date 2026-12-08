@@ -90,9 +90,9 @@ A cosmetic or documentation-only change skips the `ci-lint.sh` and
 - `nix develop . --command bash scripts/check.sh` reports zero failures. A
   small, stable set of environmental warnings is normal; investigate when
   the count changes, not because warnings exist. One known member: the
-  deploy machine has no JetBrainsMono Nerd Font, and Qt's per-glyph
-  fallback to Symbols Nerd Font is identical for Text and TextMetrics, so
-  the ink-centering math still holds.
+  deploy machine has no JetBrainsMono Nerd Font. Icons draw in Symbols
+  Nerd Font through `ShellIcon` whatever the text font is, so the warning
+  does not affect them.
 - The settings contract holds:
   `grep -c 'property' config/GeneratedDefaults.qml` equals
   `grep -c 'GeneratedDefaults\.' services/ShellSettings.qml`, and both
