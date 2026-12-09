@@ -331,9 +331,9 @@ prints the category in each line (`WARN scene: …`). So:
   which would log PAM prompt text), in the existing `silere-shell:` voice: lock
   created and confirmed (`secure`), each output's surface, PAM started and its
   result, unlock, `finished`, a refusal to lock and why, the exit code chosen,
-  power actions with their exit codes, font fallback, and wallpaper load
-  errors. Its lines all arrive at one priority; filter with `-g 'WARN'` for its
-  warnings.
+  power actions with their exit codes, a lock font that is not installed, and
+  wallpaper load errors. Its lines all arrive at one priority; filter with
+  `-g 'WARN'` for its warnings.
 - **Debug detail** (PAM message text, timings) is off by default.
   [debugging.md](debugging.md#debugging-the-lock) says how to turn it on.
   That works because the wrapper passes `QT_LOGGING_RULES` through, and

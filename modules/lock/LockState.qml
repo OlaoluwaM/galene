@@ -62,6 +62,19 @@ Singleton {
 
     // let Qt resolve the requested family, system font aliases included
     readonly property string fontFamily: ShellSettings.lockFontFamily.trim() || "JetBrains Mono"
+    // fontconfig substitutes a missing family without a word, so the journal is the only
+    // place a misspelt or uninstalled lock font shows up. Keyed on the name, so a family read
+    // from settings.json after the built-in default is reported too; fontconfig ignores case
+    readonly property string _missingFamily: {
+        if (!FontScan.scanned) return ""
+        const wanted = root.fontFamily.toLowerCase()
+        return FontScan.families.some(f => f.toLowerCase() === wanted) ? "" : root.fontFamily
+    }
+    on_MissingFamilyChanged: {
+        if (root._missingFamily.length > 0)
+            console.warn(root.log, "galene: lock font \"" + root._missingFamily
+                + "\" is not installed; fontconfig draws a substitute")
+    }
 
     Component.onCompleted: root.refreshCapsLock()
 

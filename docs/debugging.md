@@ -52,7 +52,8 @@ own decisions and the lock process's output under one journal tag:
 - `journalctl --user -t hypr-shell-lock -p warning` lists only the wrapper's
   warnings: every fallback to hyprlock, with its reason, and every exit other
   than an unlock. The lock process's own lines all arrive at one priority, so
-  filter those with `-g WARN`.
+  filter those with `-g WARN`. `lock font "<family>" is not installed` means
+  the lock draws its text in fontconfig's substitute for `lockFontFamily`.
 - `journalctl --user -u hypridle.service` shows the requests that reached the
   wrapper through hypridle (idle, Super+L, suspend). The menu's Lock asks
   Hyprland to run the wrapper instead, so those requests show only under the
