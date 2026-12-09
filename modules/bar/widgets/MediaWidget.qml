@@ -116,12 +116,12 @@ Item {
             // play/pause swap keeps one size. fill 0.50 is measured like a Pill's glyphFill
             TextMetrics {
                 id: _playInkProbe
-                font.family:    Settings.font
+                font.family:    Settings.iconFont
                 font.pixelSize: 100
                 text:           "󰐊"
             }
 
-            ShellText {
+            ShellIcon {
                 id: _playIcon
                 anchors.centerIn: parent
                 text: root._playGlyph
@@ -175,6 +175,8 @@ Item {
                 // effectively every frame even at this crawl -- rounding caps distinct
                 // frames to roughly _scrollSpeed px/s worth of damage
                 x: Math.round(textClip._scrollX)
+                // by its ink, as a pill's text is
+                y: inkY(parent.height)
                 readonly property color _base: Media.playing ? Theme.text
                                                               : Theme.mix(Theme.text, Theme.subtext, 0.55)
                 color:          ((_rootHover.hovered && ShellSettings.barHoverHighlight)) ? Theme.mix(_base, Theme.accent, 0.30) : _base

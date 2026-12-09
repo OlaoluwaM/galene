@@ -68,7 +68,7 @@ OverlayPopupWindow {
             ColorFade on color {}
         }
 
-        ShellText {
+        ShellIcon {
             id: _glyph
             anchors.left: parent.left
             anchors.leftMargin: 10

@@ -933,7 +933,7 @@ OverlayPopupWindow {
                                         : Theme.withAlpha(Theme.accent, 0.20)
                                 }
 
-                                ShellText {
+                                ShellIcon {
                                     anchors.centerIn: parent
                                     text: tabContent._pageError ? "󰅙" : "󰔟"
                                     color: tabContent._pageError

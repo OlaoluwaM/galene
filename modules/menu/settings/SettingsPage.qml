@@ -199,7 +199,7 @@ PageShell {
                 width: 22
                 height: 22
 
-                ShellText {
+                ShellIcon {
                     id: _hdrIcon
                     anchors.centerIn: parent
                     text: _detailHeader._meta.glyph
@@ -253,7 +253,7 @@ PageShell {
                     outlineColor: Theme.withAlpha(Theme.warning, 0.24)
                 }
 
-                ShellText {
+                ShellIcon {
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.top: parent.top

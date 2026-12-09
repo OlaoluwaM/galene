@@ -41,7 +41,7 @@ Item {
             anchors.centerIn: parent
             spacing: 8
 
-            ShellText {
+            ShellIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: _tile.glyph
                 color: _tile.hovered ? Theme.mix(Theme.text, _tile.accentColor, 0.22) : Theme.text

@@ -70,28 +70,13 @@ Item {
 
         ColorFade on color {}
     }
-    // same ink-centering doctrine as Pill: symbol glyphs sit low in their line box
-    // (the symbols fallback lends the line its metrics), so center the measured INK
-    // of a fixed reference glyph, never the current one -- a state family shares one
-    // design baseline, and correcting against the live glyph would jump the icon
-    property string glyphAlignReference: ""
-
-    TextMetrics {
-        id: _alignMetrics
-        font: _glyphText.font
-        text: root.glyphAlignReference
-    }
-    readonly property real _glyphInkShift: glyphAlignReference.length > 0
-        ? (_glyphText.implicitHeight / 2)
-          - (_glyphText.baselineOffset
-             + _alignMetrics.tightBoundingRect.y
-             + _alignMetrics.tightBoundingRect.height / 2)
-        : 0
-
-    ShellText {
+    // centred as Pill centres its glyph: the icon face's bare line carries the ink on its
+    // centre, and the y stays unrounded so an odd-height glyph lands on its half pixel
+    ShellIcon {
         id: _glyphText
-        anchors.centerIn: parent
-        anchors.verticalCenterOffset: Math.round(root._glyphInkShift)
+        bareLine: true
+        x: Math.round((parent.width - width) / 2)
+        y: (parent.height - height) / 2
         text: root.glyph
         color: _hover.hovered ? Theme.withAlpha(Theme.text, 0.85) : Theme.withAlpha(Theme.text, 0.45)
         font.pixelSize: root.glyphPixelSize

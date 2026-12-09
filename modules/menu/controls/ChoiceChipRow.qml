@@ -242,7 +242,7 @@ MenuRow {
                         id: _content
                         anchors.centerIn: parent
                         spacing: 4
-                        ShellText {
+                        ShellIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: _option.optionGlyph.length > 0
                             text: _option.optionGlyph

@@ -32,7 +32,7 @@ for f in files:
             if nxt.strip() and (len(nxt) - len(nxt.lstrip())) <= indent - 4:
                 break
             sub.append(nxt)
-        if not any(re.search(r"\b(ShellText|RollingText|Text\s*\{)", s) for s in sub):
+        if not any(re.search(r"\b(ShellText|ShellIcon|RollingText|Text\s*\{)", s) for s in sub):
             continue
         # a state that is transparent or hidden at that scale can never look soft
         ctx = '\n'.join(lines[max(0, i - 10):i + 3])

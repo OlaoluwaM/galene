@@ -75,7 +75,7 @@ MenuRow {
         }
     }
 
-    ShellText {
+    ShellIcon {
         id: _glyph
         anchors.left:           parent.left
         anchors.leftMargin:     14

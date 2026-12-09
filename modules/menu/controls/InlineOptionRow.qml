@@ -107,7 +107,7 @@ Item {
         ColorFade on color { gate: root.motionReady }
     }
 
-    ShellText {
+    ShellIcon {
         id: _glyph
         anchors.left: parent.left
         anchors.leftMargin: 14
@@ -177,7 +177,7 @@ Item {
         height: parent.height
         visible: root.expandable
 
-        ShellText {
+        ShellIcon {
             anchors.centerIn: parent
             text: "󰅀"
             color: root.warning ? Theme.warning
@@ -191,7 +191,7 @@ Item {
         }
     }
 
-    ShellText {
+    ShellIcon {
         id: _check
         anchors.right: parent.right
         anchors.rightMargin: 12

@@ -247,7 +247,7 @@ Item {
         spacing: 5
         x: Math.round(Math.max(14, Math.min(areaWidth - 14 - width, centreX - width / 2)))
         anchors.bottom: parent.bottom; anchors.bottomMargin: 7
-        ShellText {
+        ShellIcon {
             text: _label.glyph; color: Theme.withAlpha(Theme.subtext, 0.8)
             font.pixelSize: Settings.fontSize
             anchors.verticalCenter: parent.verticalCenter

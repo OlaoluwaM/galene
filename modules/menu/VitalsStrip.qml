@@ -96,7 +96,7 @@ Rectangle {
             y: 11
             spacing: 4
 
-            ShellText {
+            ShellIcon {
                 id: _gl
                 text: tile.glyph
                 color: tile.pulse > 0.001

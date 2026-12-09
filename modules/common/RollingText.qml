@@ -68,7 +68,8 @@ Item {
 
     ShellText {
         id: _main
-        anchors.verticalCenter: parent.verticalCenter
+        // by the digits' ink, so the clock sits on the bar's centre line beside the icons
+        y: inkY(parent.height)
         text:           root._shown
         color:          root.color
         font.pixelSize: Settings.fontSize
@@ -82,7 +83,7 @@ Item {
 
     ShellText {
         id: _ghost
-        anchors.verticalCenter: parent.verticalCenter
+        y: inkY(parent.height)
         opacity: 0
         visible: opacity > 0.001
         color:          root.color

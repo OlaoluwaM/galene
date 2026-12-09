@@ -177,7 +177,7 @@ Item {
         pressed:      root.rowPressed && root.rowInteractive
     }
 
-    ShellText {
+    ShellIcon {
         id: _glyph
         anchors.left:           parent.left; anchors.leftMargin: 14
         anchors.verticalCenter: _header.verticalCenter
@@ -303,7 +303,7 @@ Item {
             font.weight:    root._open ? Font.DemiBold : Font.Medium
             ColorFade on color {}
         }
-        ShellText {
+        ShellIcon {
             anchors.right:          parent.right
             anchors.rightMargin:    7
             anchors.verticalCenter: parent.verticalCenter

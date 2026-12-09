@@ -111,7 +111,7 @@ ClippingRectangle {
             }
         }
 
-        ShellText {
+        ShellIcon {
             anchors.centerIn: parent
             text: _step.glyph
             color: _stepHover.hovered ? Theme.text : Theme.withAlpha(Theme.subtext, 0.68)
@@ -320,7 +320,7 @@ ClippingRectangle {
         radius: width / 2
         color: Theme.withAlpha(Theme.accent, 0.06)
 
-        ShellText {
+        ShellIcon {
             anchors.centerIn: parent
             text: "󰌾"
             color: Theme.withAlpha(Theme.accent, 0.22)
@@ -573,13 +573,13 @@ ClippingRectangle {
         // size), measured at a fixed px since the sizes are computed from these boxes
         TextMetrics {
             id: _skipInkProbe
-            font.family:    Settings.font
+            font.family:    Settings.iconFont
             font.pixelSize: 100
             text:           "󰒮"
         }
         TextMetrics {
             id: _playInkProbe
-            font.family:    Settings.font
+            font.family:    Settings.iconFont
             font.pixelSize: 100
             text:           "󰐊"
         }
@@ -591,7 +591,6 @@ ClippingRectangle {
         MediaButton {
             glyph: "󰒮"
             accessibleName: "Previous track"
-            glyphAlignReference: "󰒮"
             glyphPixelSize: _controlsRow._skipGlyphSize
             available: Media.canGoPrevious
             onTriggered: Media.previous()
@@ -637,34 +636,16 @@ ClippingRectangle {
                     ColorFade on outlineColor {}
                 }
             }
-            // same ink-centering as MediaButton, with the reference FIXED to the pause
-            // glyph: the pair shares one design baseline, and re-measuring against
-            // whichever glyph is current would jump the icon on every playback toggle
-            // (measured 2px low against the skip buttons before this)
-            TextMetrics {
-                id: _playAlignMetrics
-                font: _playGlyph.font
-                text: "󰏤"
-            }
-            // measured trim on top of the metric shift: the play/pause pair still sat
-            // ~1px low live after ink-centering (1.5 physical at 1.60 scale) -- the same
-            // tightBoundingRect lie the bar's bluetooth/battery/volume pills needed a
-            // nudge for. Skip glyphs measured dead even; only this pair lies.
-            readonly property int _playAlignNudge: 0
-            // horizontal counterpart, per state: the play triangle's ink lies 1.5
-            // physical px left inside its advance (measured against the container),
-            // while the pause bars are symmetric -- so only the triangle gets the trim
+            // per state: the play triangle carries its weight on its left edge, so it
+            // reads about a pixel left of centre when its box is centred, while the pause
+            // bars are symmetric -- so only the triangle gets the trim
             readonly property int _playAlignNudgeX: _playGlyph.shown === "󰐊" ? 1 : 0
-            ShellText {
+            // centred as MediaButton centres the skip glyphs, so the three share one line
+            ShellIcon {
                 id: _playGlyph
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: Math.round(
-                    (_playGlyph.implicitHeight / 2)
-                    - (_playGlyph.baselineOffset
-                       + _playAlignMetrics.tightBoundingRect.y
-                       + _playAlignMetrics.tightBoundingRect.height / 2))
-                    + _playBtn._playAlignNudge
-                anchors.horizontalCenterOffset: _playBtn._playAlignNudgeX
+                bareLine: true
+                x: Math.round((parent.width - width) / 2) + _playBtn._playAlignNudgeX
+                y: (parent.height - height) / 2
                 property string shown: ""
                 readonly property string target: Media.playing ? "󰏤" : "󰐊"
                 property bool _ready: false
@@ -694,7 +675,6 @@ ClippingRectangle {
         MediaButton {
             glyph: "󰒭"
             accessibleName: "Next track"
-            glyphAlignReference: "󰒭"
             glyphPixelSize: _controlsRow._skipGlyphSize
             available: Media.canGoNext
             onTriggered: Media.next()

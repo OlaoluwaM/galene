@@ -421,7 +421,7 @@ Item {
                                 color: Theme.withAlpha(Theme.accent, 0.72)
                             }
 
-                            ShellText {
+                            ShellIcon {
                                 id: _groupChevron
                                 anchors.right: parent.right
                                 anchors.rightMargin: 8
@@ -523,7 +523,7 @@ Item {
 
                                         ColorFade on color {}
 
-                                        ShellText {
+                                        ShellIcon {
                                             id: _leafGlyph
                                             visible: !root.compact
                                             anchors.left: parent.left

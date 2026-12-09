@@ -60,7 +60,7 @@ Item {
     // Nerd Font glyphs have uneven bearings; measure ink to centre the icon in the pill
     TextMetrics {
         id: _ink
-        font.family: Settings.font
+        font.family: Settings.iconFont
         font.pixelSize: Settings.iconSize + 2
         text: root.glyph
     }
@@ -88,7 +88,7 @@ Item {
         }
     }
 
-    ShellText {
+    ShellIcon {
         id: _iconText
         // centreIn plus a float offset lands the glyph on a sub-pixel x; solve for the ink centre and snap the result instead
         x: Math.round(parent.width / 2

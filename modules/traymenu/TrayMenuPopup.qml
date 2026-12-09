@@ -307,7 +307,7 @@ PanelWindow {
                             outlineColor: _entry.checked
                                 ? "transparent" : Theme.withAlpha(Theme.subtext, 0.5)
                         }
-                        ShellText {
+                        ShellIcon {
                             anchors.centerIn: parent
                             visible: _entry.checked
                             text: "󰄬"
@@ -351,7 +351,7 @@ PanelWindow {
                     elide: Text.ElideRight
                 }
 
-                ShellText {
+                ShellIcon {
                     id: _arrow
                     visible: _entry.sub
                     width: visible ? implicitWidth : 0
@@ -515,7 +515,7 @@ PanelWindow {
                                 ColorFade on color {}
                             }
 
-                            ShellText {
+                            ShellIcon {
                                 anchors.left: parent.left
                                 anchors.leftMargin: 10
                                 anchors.verticalCenter: parent.verticalCenter

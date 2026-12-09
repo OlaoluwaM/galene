@@ -48,7 +48,7 @@ MenuRow {
         Accessible.onPressAction: if (root.enabled && root.glyphClickable)
             root.glyphClicked()
 
-        ShellText {
+        ShellIcon {
             anchors.centerIn: parent
             text: root.glyph
             color: root.glyphClickable && (_glyphHover.hovered || _glyphTap.pressed)
@@ -101,7 +101,7 @@ MenuRow {
             }
         }
 
-        ShellText {
+        ShellIcon {
             anchors.centerIn: parent
             text: "󰅀"
             color: root.expanded ? Theme.accent : Theme.withAlpha(Theme.subtext, 0.85)

@@ -275,7 +275,10 @@ Item {
         opacity: 1 - root._markerPassCover
 
         ShellText {
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            // by its ink, so the number sits on the bar's centre line in any text face; an
+            // odd button takes the lower pixel, as an anchor does
+            y: inkY(parent.height)
             transform: Translate { x: root._shakeX }
             text:    root.wsId
             opacity: (root._showIcons

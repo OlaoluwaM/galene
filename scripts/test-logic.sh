@@ -71,6 +71,7 @@ bash scripts/test-history-grouping.sh
 bash scripts/test-recent-geometry.sh
 bash scripts/test-list-wheel.sh
 bash scripts/test-list-dividers.sh
+bash scripts/test-pill-alignment.sh
 bash scripts/test-popup-lifecycle.sh
 bash scripts/test-config-recovery.sh
 bash scripts/test-settings-migration.sh

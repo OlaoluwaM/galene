@@ -22,7 +22,7 @@ StatusActionPill {
 
     glyph: "󰀻"
     // single-state widget, so the reference is the glyph itself
-    glyphAlignReference: "󰀻"
+    glyphSizeReference: "󰀻"
     // measured 0.57, set heavier on purpose: an even grid of dots reads denser than its
     // ink count, and at the measured value it looked a size big beside wifi and bluetooth
     glyphFill: 0.72

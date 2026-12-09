@@ -18,7 +18,7 @@ Pill {
     accessibleName: root.canControl
         ? "Brightness " + Brightness.label : "Brightness unavailable"
     // full sun: the dimmer states shrink their rays symmetrically
-    glyphAlignReference: "󰃠"
+    glyphSizeReference: "󰃠"
     glyphFill: 0.46
     glyphColor:      canControl ? Theme.text : Theme.subtext
     reserveText: "100%"

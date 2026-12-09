@@ -45,7 +45,7 @@ ButtonBase {
         }
     }
 
-    ShellText {
+    ShellIcon {
         anchors.centerIn: parent
         text: root.glyph
         color: root.hovered || root.pressed

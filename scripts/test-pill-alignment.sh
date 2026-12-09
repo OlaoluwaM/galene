@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+source "$ROOT/scripts/probe-lib.sh"
+# a disposable shell registers the notification server; on the desktop bus it could claim the
+# live daemon's name should that daemon drop out mid-run. The launcher never returns
+if [[ "${1:-}" != "--private-bus" ]]; then
+    _probe_private_bus "$0" "$@"
+fi
+shift
+_probe_require_qs
+
+probe_root="$(mktemp -d "${TMPDIR:-/tmp}/galene-pill-alignment.XXXXXX")"
+probe_project="$probe_root/project"
+log="$probe_root/probe.log"
+probe_pid=""
+cleanup() {
+    _probe_stop "$probe_pid"
+    # Generated probe data must also clean up when the trash directory is unusable.
+    if command -v rip >/dev/null 2>&1 && rip -f "$probe_root" >/dev/null 2>&1; then
+        return
+    fi
+    rm -rf "$probe_root"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+mkdir -p "$probe_project" "$probe_root/config/galene" "$probe_root/runtime"
+chmod 0700 "$probe_root/runtime"
+printf '{"__version":1}\n' > "$probe_root/config/galene/settings.json"
+cp -a "$ROOT/services" "$ROOT/modules" "$probe_project/"
+ln -s "$ROOT/config" "$probe_project/config"
+cp "$ROOT/scripts/probe-pill-alignment.qml" "$probe_project/probe-pill-alignment.qml"
+
+XDG_CONFIG_HOME="$probe_root/config" XDG_STATE_HOME="$probe_root/config" \
+    XDG_CACHE_HOME="$probe_root/cache" XDG_RUNTIME_DIR="$probe_root/runtime" \
+    HYPRLAND_INSTANCE_SIGNATURE="" NIRI_SOCKET="" QT_NO_XDG_DESKTOP_PORTAL=1 \
+    QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen \
+    setsid qs -p "$probe_project/probe-pill-alignment.qml" --no-color >"$log" 2>&1 &
+probe_pid=$!
+_probe_wait "$log" "$probe_pid" 'PROBE-PILL-ALIGNMENT-DONE' 200 0.25 || true
+
+errs="$(_probe_errors "$log")"
+if ! grep -q 'PROBE-PILL-ALIGNMENT passed' "$log" \
+        || grep -q 'PROBE-FAIL' "$log" || [ -n "$errs" ]; then
+    cat "$log" >&2
+    echo 'FAIL: pill alignment probe failed or logged a runtime error' >&2
+    exit 1
+fi
+grep -oE 'PROBE-PILL-ALIGNMENT passed [0-9]+ checks.*' "$log" | tail -1

@@ -38,7 +38,8 @@ Item {
     ShellText {
         id: _label
         anchors.left:           parent.left
-        anchors.verticalCenter: parent.verticalCenter
+        // by its ink, as RollingText beside it is
+        y: inkY(parent.height)
         color:          root.color
         font.pixelSize: Settings.fontSize
         font.features: root.tabularDigits ? ({ "tnum": 1 }) : ({})

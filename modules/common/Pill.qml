@@ -22,30 +22,20 @@ Item {
     property bool   animateText: false
     // a widget that names its reference glyph is sized to the bar's keyline from that glyph's
     // measured ink (Metrics.glyphSizeFor); one without keeps the old flat size
-    property int    glyphPixelSize: glyphAlignReference.length > 0 && _glyphInkProbe.tightBoundingRect.height > 0
+    property int    glyphPixelSize: glyphSizeReference.length > 0 && _glyphInkProbe.tightBoundingRect.height > 0
         ? Metrics.glyphSizeFor(_glyphInkProbe.tightBoundingRect.width / 100,
                                _glyphInkProbe.tightBoundingRect.height / 100, glyphFill)
         : Settings.iconSize + 2
     // the reference glyph's ink area over its ink box, measured once from the symbols font:
     // rasterise the glyph at 1000px, count the inked pixels and divide by the ink box's
     // area. Not derivable from TextMetrics, which knows the box but not the
-    // ink inside it, so each widget carries its own like glyphAlignNudge
+    // ink inside it, so each widget carries its own
     property real   glyphFill: 0.55
-    // Symbol glyphs sit visibly low in their line box (the symbols fallback
-    // font carries a deep descent), so centering the Text centers the box,
-    // not the ink. A widget can name its fullest-ink glyph here to shift the
-    // ink's measured center onto the box center. The reference stays fixed
-    // per widget on purpose: correcting against the CURRENT glyph would make
-    // families whose states shed ink (wifi tiers, battery levels) jump as
-    // they change, since their shared design baseline is what must hold.
-    property string glyphAlignReference: ""
-    // Screenshot-measured trim on top of the metric correction, in logical
-    // px. The symbols font's tightBoundingRect is only approximate for some
-    // glyphs, and the rounded shift lands differently at each size, so widgets
-    // may carry the residual here. A nudge holds only for the size it was
-    // measured at: re-measure when the keyline or a glyph's fill changes. Keep
-    // values from measurement, not eyeballing.
-    property int    glyphAlignNudge: 0
+    // The glyph a widget is sized by: its fullest-ink one. The reference stays
+    // fixed per widget on purpose: sizing against the CURRENT glyph would make
+    // families whose states shed ink (wifi tiers, battery levels) change size
+    // as they change.
+    property string glyphSizeReference: ""
     // a glyph whose ink fills its cell edge to edge crowds the label at the shared gap
     property int    glyphGap: Metrics.pillGapFor(root.compact)
     // glyph-only fade hook (the recording pill's blink): pulsing the whole pill would
@@ -135,41 +125,22 @@ Item {
     // fixed px, not glyphPixelSize: the size is computed from this box, so measuring at it would loop
     TextMetrics {
         id: _glyphInkProbe
-        font.family:    Settings.font
+        font.family:    Settings.iconFont
         font.pixelSize: 100
-        text:           root.glyphAlignReference
+        text:           root.glyphSizeReference
         // after the size binding settles, and also when it lands on the flat fallback's value
-        // and so never changes: a missing or wrong fallback font shows up here as odd ink
+        // and so never changes: another face than the icon font shows up here as odd ink
         onMetricsChanged: if (tightBoundingRect.height > 0) Qt.callLater(root._logGlyphSize)
     }
     // a uiScale change moves the size without touching the probe
     onGlyphPixelSizeChanged: if (_glyphInkProbe.tightBoundingRect.height > 0) Qt.callLater(root._logGlyphSize)
     function _logGlyphSize(): void {
-        if (root.glyphAlignReference.length === 0) return
-        console.debug(Metrics.log, "galene: glyph", root.glyphAlignReference.codePointAt(0).toString(16),
+        if (root.glyphSizeReference.length === 0) return
+        console.debug(Metrics.log, "galene: glyph", root.glyphSizeReference.codePointAt(0).toString(16),
             "ink", Math.round(_glyphInkProbe.tightBoundingRect.width), "x",
             Math.round(_glyphInkProbe.tightBoundingRect.height), "fill", root.glyphFill,
             "->", root.glyphPixelSize, "px")
     }
-
-    TextMetrics {
-        id: _glyphAlignMetrics
-        font.family:    Settings.font
-        font.pixelSize: root.glyphPixelSize
-        text:           root.glyphAlignReference
-    }
-    // tightBoundingRect is baseline-relative (y negative above the baseline),
-    // so baseline + y + height/2 is the ink's center measured from the top of
-    // the line box. The baseline and box height come from the laid-out Text
-    // itself, not a FontMetrics of the primary family: a symbol glyph's line
-    // is shaped by the fallback symbols font, whose vertical metrics differ
-    // from the text font's.
-    readonly property real _glyphInkShift: glyphAlignReference.length > 0
-        ? (_glyphText.implicitHeight / 2)
-          - (_glyphText.baselineOffset
-             + _glyphAlignMetrics.tightBoundingRect.y
-             + _glyphAlignMetrics.tightBoundingRect.height / 2)
-        : 0
 
     property bool _ready: false
     property string _shownGlyph: ""
@@ -311,6 +282,12 @@ Item {
     readonly property color _hoverTextColor: _contentHot
         ? Theme.mix(textColor, Theme.accent, 0.16) : textColor
 
+    // Both boxes in the row are even, so the row and each box centre on a whole pixel. A
+    // centre on a half pixel is rounded, and which way it goes turns on things that have
+    // nothing to do with the glyph: whether the text is showing, how tall the text font's
+    // line is, how big the glyph beside it is.
+    function _evenHeight(h: real): int { return Math.ceil(h / 2) * 2 }
+
     Row {
         id: row
         x: Math.round((parent.width - width) / 2)
@@ -321,14 +298,18 @@ Item {
             id: _glyphBox
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth:  root._shownGlyph.length === 0 ? 0
-                : root.glyphAlignReference.length > 0 ? Metrics.glyphCell
+                : root.glyphSizeReference.length > 0 ? Metrics.glyphCell
                 : Metrics.iconCellFor(root.glyphPixelSize)
-            implicitHeight: _glyphText.implicitHeight
+            implicitHeight: root._evenHeight(_glyphText.implicitHeight)
 
-            ShellText {
+            ShellIcon {
                 id: _glyphText
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: Math.round(root._glyphInkShift) + root.glyphAlignNudge
+                bareLine: true
+                x: Math.round((parent.width - width) / 2)
+                // unrounded: an odd-height glyph in its even box belongs on a half pixel, and
+                // rounding it would put the ink half a pixel off the pill's centre line. The
+                // distance-field glyphs ShellText draws are as sharp there as on a whole one
+                y: (parent.height - height) / 2
                 text:            root._shownGlyph
                 color:           root._hoverGlyphColor
                 opacity:         root.glyphOpacity
@@ -344,7 +325,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: _hasShownText
             width:   _hasShownText ? Math.ceil(Math.min(Math.max(implicitWidth, root._reserveW), root.maxTextWidth)) : 0
-            height: _textEl.implicitHeight
+            height: root._evenHeight(_textEl.implicitHeight)
             implicitWidth: _textEl.implicitWidth
 
             ShellText {
@@ -352,7 +333,9 @@ Item {
                 property string _shown: ""
                 readonly property bool _hasShownText: root.animateText ? _shown.length > 0 : root.hasText
                 width: parent.width
-                anchors.verticalCenter: parent.verticalCenter
+                // by its digits' ink, not its line: the glyph beside it sits on the pill's
+                // centre line by its ink, and a text line's centre is up to a pixel off its own
+                y: inkY(parent.height)
                 horizontalAlignment: root.reserveText.length > 0 ? Text.AlignHCenter : Text.AlignLeft
                 elide:   Text.ElideRight
                 text:    root.animateText ? _shown : root.text
@@ -410,8 +393,11 @@ Item {
                     width: _glyphBox.width
                     height: row.height
 
-                    ShellText {
-                        anchors.centerIn: parent
+                    ShellIcon {
+                        // laid like the glyph it sweeps over, or the copy lands beside it and looks doubled
+                        bareLine: true
+                        x: Math.round((parent.width - width) / 2)
+                        y: (parent.height - height) / 2
                         text:           root._shownGlyph
                         color:          root.contentScanColor
                         font.pixelSize: root.glyphPixelSize
@@ -424,7 +410,7 @@ Item {
                     height: row.height
 
                     ShellText {
-                        anchors.verticalCenter: parent.verticalCenter
+                        y: inkY(parent.height)
                         width: parent.width
                         // must match the real text's alignment (centers when a reserveText floor is set) or the swept copy lands offset and looks doubled/garbled
                         horizontalAlignment: root.reserveText.length > 0 ? Text.AlignHCenter : Text.AlignLeft

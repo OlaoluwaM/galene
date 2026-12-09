@@ -64,7 +64,7 @@ Item {
             hintScreen: root.hintScreen
             hintText: _cpuChip.interactive ? "Click open CPU monitor" : ""
             glyph: "󰻠"
-            glyphAlignReference: "󰻠"
+            glyphSizeReference: "󰻠"
             glyphFill: 0.57
             glyphColor: Theme.warning
             textColor: Theme.warning
@@ -84,10 +84,8 @@ Item {
             hintScreen: root.hintScreen
             hintText: _memChip.interactive ? "Click open memory monitor" : ""
             glyph: "󰘚"
-            glyphAlignReference: "󰘚"
+            glyphSizeReference: "󰘚"
             glyphFill: 0.80
-            // measured 0.6px under the divider line at its keyline size (1.6x)
-            glyphAlignNudge: -1
             glyphColor: Theme.warning
             textColor: Theme.warning
             text: Math.round(root._memValue) + "%"
@@ -106,7 +104,7 @@ Item {
             hintScreen: root.hintScreen
             hintText: _tempChip.interactive ? "Click open temperature monitor" : ""
             glyph: "󰔏"
-            glyphAlignReference: "󰔏"
+            glyphSizeReference: "󰔏"
             glyphFill: 0.64
             glyphColor: CpuTemp.critical ? Theme.error : Theme.warning
             textColor: CpuTemp.critical ? Theme.error : Theme.warning

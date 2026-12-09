@@ -337,7 +337,7 @@ PageShell {
                         outlineColor: Theme.menuCardBorder
                     }
 
-                    ShellText {
+                    ShellIcon {
                         anchors.centerIn: parent
                         text: "󱇦"
                         color: Theme.withAlpha(Theme.subtext, 0.34)
@@ -1066,7 +1066,7 @@ PageShell {
                                         font: _removeGlyph.font
                                         text: _removeGlyph.text
                                     }
-                                    ShellText {
+                                    ShellIcon {
                                         id: _removeGlyph
                                         anchors.verticalCenter: parent.verticalCenter
                                         anchors.alignWhenCentered: false
