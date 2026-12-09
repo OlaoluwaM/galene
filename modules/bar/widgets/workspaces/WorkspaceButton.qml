@@ -219,8 +219,24 @@ Item {
     }
     readonly property bool _hoverReveal: ShellSettings.valuesOnHover && hovered
         && !_blanked && (_showIcons || !ShellSettings.wsShowNumbers)
-    property real _revealAmt: _hoverReveal ? 1 : 0
-    MotionBehavior on _revealAmt {NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+    // a number cell keys on _iconCell, not _showIcons: the text's own fade already hides the
+    // number on a blanked cell, and a second clock turning the other way would flash it
+    readonly property bool _numberCell: ShellSettings.wsShowNumbers && !_iconCell
+    // one clock carries the swap: the mark leaves in its first half and the number arrives in
+    // the second, so the two never show together, and a leave plays it back in reverse. Each
+    // half eases itself, so the clock runs linear. A number cell and a hover share the clock,
+    // so a cell turning into the other kind under a resting pointer keeps its number steady
+    property real _revealAmt: _numberCell || _hoverReveal ? 1 : 0
+    MotionBehavior on _revealAmt {NumberAnimation { duration: Motion.normal; easing.type: Easing.Linear } }
+    readonly property real _markShown: 1 - _revealHalf(2 * _revealAmt)
+    readonly property real _numberShown: _revealHalf(2 * _revealAmt - 1)
+
+    // a smoothstep over one half of the reveal clock
+    function _revealHalf(t: real): real {
+        const c = Math.max(0, Math.min(1, t))
+        return c * c * (3 - 2 * c)
+    }
+
     property real _dotAlpha: urgent ? 0.95 : active ? 1.0 : occupied ? 0.65 : 0.28
     MotionBehavior on _dotAlpha {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
 
@@ -274,30 +290,34 @@ Item {
         anchors.fill: parent
         opacity: 1 - root._markerPassCover
 
-        ShellText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            // by its ink, so the number sits on the bar's centre line in any text face; an
-            // odd button takes the lower pixel, as an anchor does
-            y: inkY(parent.height)
-            transform: Translate { x: root._shakeX }
-            text:    root.wsId
-            opacity: (root._showIcons
-                    ? root._revealAmt
-                    : Math.max(ShellSettings.wsShowNumbers ? 1 : 0, root._revealAmt))
-                * (root._blanked ? 0 : 1) * root._pulseOpacity * ShellSettings.wsMarkerOpacity
-            scale:   root._blanked ? 0.6 : (root._hoverFx ? 1.12 : 1)
-            color:   root.urgent
-                ? Theme.warning
-                : root.active
-                ? Theme.accent
-                : (root.occupied
-                    ? (root._hoverFx ? Theme.accent : Theme.withAlpha(Theme.text, 0.85))
-                    : (root._hoverFx ? Theme.withAlpha(Theme.accent, 0.65) : Theme.withAlpha(Theme.subtext, 0.45)))
-            font.pixelSize: Settings.fontLabel
+        // the reveal sits outside the number's opacity Behavior: a Behavior retargeted on every
+        // frame of another clock trails it, and the number would lag the mark both ways
+        Item {
+            anchors.fill: parent
+            opacity: root._numberShown
 
-            MotionBehavior on opacity {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
-            MotionBehavior on scale   {NumberAnimation { duration: Motion.ms(120); easing.type: Easing.OutCubic } }
-            ColorFade on color {}
+            ShellText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                // by its ink, so the number sits on the bar's centre line in any text face; an
+                // odd button takes the lower pixel, as an anchor does
+                y: inkY(parent.height)
+                transform: Translate { x: root._shakeX }
+                text:    root.wsId
+                opacity: (root._blanked ? 0 : 1) * root._pulseOpacity * ShellSettings.wsMarkerOpacity
+                scale:   root._blanked ? 0.6 : (root._hoverFx ? 1.12 : 1)
+                color:   root.urgent
+                    ? Theme.warning
+                    : root.active
+                    ? Theme.accent
+                    : (root.occupied
+                        ? (root._hoverFx ? Theme.accent : Theme.withAlpha(Theme.text, 0.85))
+                        : (root._hoverFx ? Theme.withAlpha(Theme.accent, 0.65) : Theme.withAlpha(Theme.subtext, 0.45)))
+                font.pixelSize: Settings.fontLabel
+
+                MotionBehavior on opacity {NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+                MotionBehavior on scale   {NumberAnimation { duration: Motion.ms(120); easing.type: Easing.OutCubic } }
+                ColorFade on color {}
+            }
         }
 
         Rectangle {
@@ -308,7 +328,7 @@ Item {
             radius: width / 2
             antialiasing: true
             visible: !ShellSettings.wsShowNumbers && !root._iconCell
-            opacity: (1 - root._revealAmt) * root._dotFade
+            opacity: root._markShown * root._dotFade
                 * (root._hoverFx && !root.urgent ? Math.min(1, root._dotAlpha + 0.18)
                     : root._dotAlpha)
                 * root._pulseOpacity * ShellSettings.wsMarkerOpacity
@@ -325,7 +345,7 @@ Item {
         Loader {
             anchors.centerIn: parent
             transform: Translate { x: root._shakeX }
-            opacity: (1 - root._revealAmt) * root._dotFade
+            opacity: root._markShown * root._dotFade
             active: root._iconCell && (!root._blanked || root._dotFade > 0.01)
             sourceComponent: Component {
                 WorkspaceAppIcons {
