@@ -203,8 +203,10 @@ escape hatch 1 hands the session to hyprlock.
   a lock shows the same modification times.
 - [ ] Interface page, Lock screen, Font: pick another family; the next lock uses
   it, and the clock, date and battery still line up.
-- [ ] A family that is not installed (set by hand in `settings.json`) falls
-  back to JetBrains Mono, and the journal logs the fallback.
+- [ ] Every text on the lock, the power card included, draws in the configured
+  family from the first frame, with no change of face after it.
+- [ ] A family that is not installed (set by hand in `settings.json`) draws in
+  fontconfig's substitute.
 - [ ] `wallpaper-set` a new image; the next lock shows it.
 
 ## Phase 3: rollback

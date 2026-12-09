@@ -60,51 +60,10 @@ Singleton {
         return Math.round(design * ShellSettings.uiScale)
     }
 
-    // plain "JetBrains Mono", never the Nerd alias: nixos-config points "JetBrainsMono Nerd
-    // Font" at another face for the bar
-    readonly property string defaultFamily: "JetBrains Mono"
-    // chosen once, when the font scan settles or a second has passed, so text never jumps
-    // to another face while the lock is up
-    property string fontFamily: ""
-    readonly property bool fontReady: root.fontFamily.length > 0
-    // for text that must show at once rather than wait for the font to settle (the field, the
-    // power card): the default face until then
-    readonly property string textFamily: root.fontReady ? root.fontFamily : root.defaultFamily
+    // let Qt resolve the requested family, system font aliases included
+    readonly property string fontFamily: ShellSettings.lockFontFamily.trim() || "JetBrains Mono"
 
-    // a failed or absent scan counts as settled; FontScan only sets scanned on success and
-    // takes up to 20s to time out, which is far too long to hold the clock back
-    readonly property bool _scanSettled: FontScan.scanned || FontScan.lastError.length > 0
-        || (SystemTools.ready && !SystemTools.hasFcList)
-    readonly property bool _fontInputsSettled: ShellSettings.ready && root._scanSettled
-    on_FontInputsSettledChanged: root._settleFont(false)
-
-    function _settleFont(waitedOut: bool): void {
-        if (root.fontReady || (!waitedOut && !root._fontInputsSettled)) return
-        const wanted = ShellSettings.lockFontFamily.trim()
-        if (wanted.length === 0 || wanted === root.defaultFamily) {
-            root.fontFamily = root.defaultFamily
-        } else if (FontScan.scanned && FontScan.families.indexOf(wanted) >= 0) {
-            root.fontFamily = wanted
-        } else {
-            const why = FontScan.scanned ? "it is not installed"
-                : FontScan.lastError.length > 0 ? "the font scan failed (" + FontScan.lastError + ")"
-                : "the font scan did not answer within a second"
-            console.warn(root.log, "galene: lock font \"" + wanted + "\" unavailable, using "
-                + root.defaultFamily + ":", why)
-            root.fontFamily = root.defaultFamily
-        }
-    }
-
-    Timer {
-        interval: 1000
-        running: !root.fontReady
-        onTriggered: root._settleFont(true)
-    }
-
-    Component.onCompleted: {
-        root._settleFont(false)
-        root.refreshCapsLock()
-    }
+    Component.onCompleted: root.refreshCapsLock()
 
     // a one-second check rather than a SystemClock: a monotonic timer stalls across suspend,
     // and the lock is exactly what is on screen at resume, so a minute-precision clock could

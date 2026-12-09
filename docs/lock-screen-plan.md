@@ -51,10 +51,9 @@ binds in nixos-config, so they work on the lock screen anyway.
 
 ### Font
 
-A new `lockFontFamily` setting. Empty means "JetBrains Mono", and so does a
-family that is not installed (checked through `FontScan`, as the shell font is).
-Request plain "JetBrains Mono": nixos-config's fontconfig aliases "JetBrainsMono
-Nerd Font" to Berkeley Mono for the bar.
+The lock requests the configured `lockFontFamily` as soon as it draws text.
+An empty setting uses JetBrains Mono. If the requested family is missing, Qt
+uses the system's font matching rules to find a substitute.
 
 Every alignment is read from the font at runtime, never from a table, so any
 family works. The mockup's browser maths does not port, because Qt places text
@@ -152,11 +151,6 @@ session is unlocked:
   for nothing. Forbidden: anything that owns a session-wide D-Bus name or
   service, such as the notification server, the tray watcher or MPRIS. Step 4
   audits the graph and records the allowed list in `lock.qml`'s header comment.
-- **Font settling never blocks the field.** `FontScan` runs `fc-list`
-  asynchronously, never sets `scanned` if the scan fails, and can take up to 20s
-  to time out. The lock waits at most about 1s for it, counts a failure as
-  settled (falling back to JetBrains Mono), draws the background at once, and
-  never holds back the password field.
 
 ## Lock integrity
 

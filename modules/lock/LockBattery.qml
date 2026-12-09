@@ -25,8 +25,6 @@ Item {
     implicitHeight: -_digitsInk.tightBoundingRect.y * root._k
     // UPower reads 0 until it has a reading; a bare "%" would be worse than nothing
     visible: root.wanted && Battery.available && Battery.label.length > 0
-    opacity: LockState.fontReady ? 1 : 0
-    MotionBehavior on opacity { NumberAnimation { duration: Motion.slow } }
 
     Accessible.role: Accessible.StaticText
     Accessible.name: "Battery " + _label.text

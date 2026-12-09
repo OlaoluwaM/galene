@@ -35,10 +35,6 @@ Item {
     implicitWidth: _clock.implicitWidth
     implicitHeight: root.showDate ? _date.y + _date.implicitHeight : root.digitHeight
 
-    // not until the face is settled, so the clock never draws in one font and jumps to another
-    opacity: LockState.fontReady ? 1 : 0
-    MotionBehavior on opacity { NumberAnimation { duration: Motion.slow } }
-
     TextMetrics {
         id: _digitsInk
         font: _clockMeasure.font
